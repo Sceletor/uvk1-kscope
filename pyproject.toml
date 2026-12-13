@@ -1,0 +1,6 @@
+# The Python of tests/ and tools/dev/faults.py is formatted with Black: `black tests tools/dev/faults.py`
+[tool.black]
+line-length = 160
+skip-string-normalization = true
+preview = true
+enable-unstable-feature = ["string_processing"]

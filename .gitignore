@@ -1,0 +1,12 @@
+*.elf
+*.bin
+!tests/screens/*.bin
+*.map
+*.app
+!web/KScope-PC.app
+*_assets.h
+__pycache__/
+node_modules/
+package-lock.json
+# pictures the browser test with the real app leaves in the folder it is run from
+/e2e-*.png

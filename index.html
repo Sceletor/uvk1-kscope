@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KScope</title>
+<meta http-equiv="refresh" content="3; url=web/"><link rel="canonical" href="web/">
+<meta property="og:title" content="KScope - a scanner for the UV-K1 on your computer">
+<meta property="og:description" content="An SDR-like spectrum and waterfall, a very fast channel scanner and the radio's sound over USB, for the Quansheng UV-K1 on F4HWN - in the browser.">
+<meta property="og:image" content="https://dobrishinov.github.io/uvk1-kscope/docs/images/social-preview.png">
+<meta name="twitter:card" content="summary_large_image"></head>
+<body><p>Opening <a href="web/">KScope</a>...</p>
+<script>
+// The address on the radio's screen ends here, and the page is in web/. So that this address opens with no internet too, a small service
+// worker of its own (sw.js beside this file) keeps this one page; web/ has its own for the rest. Then on to the page.
+(function () {
+  var go = function () { location.replace('web/'); };
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('sw.js').then(go, go);
+    setTimeout(go, 1500);
+  } else go();
+})();
+</script>
+</body>
+</html>

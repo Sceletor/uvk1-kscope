@@ -1,0 +1,14 @@
+{
+  "name": "kscope-dev-tools",
+  "private": true,
+  "description": "Checks for the page's scripts: names declared twice, formatting, and that a tidy-up changed nothing",
+  "scripts": {
+    "names": "node names.js",
+    "format": "prettier --config ../../.prettierrc.json --write ../../web/*.js ../../web/kscope.css",
+    "format-check": "prettier --config ../../.prettierrc.json --check ../../web/*.js ../../web/kscope.css"
+  },
+  "devDependencies": {
+    "acorn": "8.19.0",
+    "prettier": "3.10.2"
+  }
+}

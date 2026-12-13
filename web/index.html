@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KScope - a scanner for the UV-K1 on your computer</title>
+<meta name="description" content="KScope: an SDR-like spectrum and waterfall, a very fast channel scanner and the radio's sound over USB, for the Quansheng UV-K1 / UV-K5 V3 on the F4HWN firmware - in your browser (Web Serial). Free and open source.">
+<meta name="theme-color" content="#1c2a2e">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:title" content="KScope - a scanner for the UV-K1 on your computer">
+<meta property="og:description" content="An SDR-like spectrum and waterfall, a very fast channel scanner and the radio's sound over USB, for the Quansheng UV-K1 on F4HWN - in the browser.">
+<meta property="og:image" content="https://dobrishinov.github.io/uvk1-kscope/docs/images/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c2a2e'/%3E%3Cpath d='M4 22h4l3-12 4 16 3-9 2 5h8' fill='none' stroke='%23f0a030' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="kscope.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gear" viewBox="0 0 16 16"><path d="M6.79 3.15 L7.04 1.17 L8.96 1.17 L9.21 3.15 L10.58 3.71 L12.15 2.49 L13.51 3.85 L12.29 5.42 L12.85 6.79 L14.83 7.04 L14.83 8.96 L12.85 9.21 L12.29 10.58 L13.51 12.15 L12.15 13.51 L10.58 12.29 L9.21 12.85 L8.96 14.83 L7.04 14.83 L6.79 12.85 L5.42 12.29 L3.85 13.51 L2.49 12.15 L3.71 10.58 L3.15 9.21 L1.17 8.96 L1.17 7.04 L3.15 6.79 L3.71 5.42 L2.49 3.85 L3.85 2.49 L5.42 3.71 Z"/><circle cx="8" cy="8" r="2.1"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 16 16"><path d="M6 4 3 7l3 3"/><path d="M3 7h6.5a3.5 3.5 0 0 1 0 7H8"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 16 16"><path d="m10 4 3 3-3 3"/><path d="M13 7H6.5a3.5 3.5 0 0 0 0 7H8"/></symbol>
+  <symbol id="i-freeze" viewBox="0 0 16 16"><path d="M5.5 3.5v9M10.5 3.5v9"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 16 16"><path d="M8 4.2C6.3 3 4.2 2.7 1.8 3.2v9.6c2.4-.5 4.5-.2 6.2 1M8 4.2c1.7-1.2 3.8-1.5 6.2-1v9.6c-2.4-.5-4.5-.2-6.2 1M8 4.2v9.6"/></symbol>
+  <symbol id="i-help" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.3a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1v.4"/><path d="M8 11.6v.1"/></symbol>
+  <symbol id="i-up" viewBox="0 0 16 16"><path d="M8 10.5v-8m0 0-3 3m3-3 3 3M3 13.5h10"/></symbol>
+  <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 2.5v8m0 0-3-3m3 3 3-3M3 13.5h10"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><path d="M4 2.8h2.8v10.4H4zM9.2 2.8H12v10.4H9.2z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 16 16"><rect x="3.3" y="3.3" width="9.4" height="9.4" rx="1.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 16 16"><path d="M8.00 2.20 L9.59 6.32 L13.99 6.55 L10.57 9.33 L11.70 13.60 L8.00 11.20 L4.30 13.60 L5.43 9.33 L2.01 6.55 L6.41 6.32Z" stroke-linejoin="round"/></symbol>
+  <symbol id="i-note" viewBox="0 0 16 16"><path d="M10.5 2.5 13.5 5.5 6 13H3v-3z"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 16 16"><path d="M3 8h10"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/></symbol>
+  <symbol id="i-usb" viewBox="0 0 16 16"><rect x="5.3" y="1.7" width="5.4" height="3.7" rx=".5"/><path d="M3.8 5.4h8.4v4.4a3.4 3.4 0 0 1-3.4 3.4H7.2a3.4 3.4 0 0 1-3.4-3.4z"/><path d="M8 13.2v1.4"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 16 16"><path d="M2.5 6.3h2.2L8 3.6v8.8L4.7 9.7H2.5z"/><path d="M10.4 6a2.8 2.8 0 0 1 0 4M12.2 4.3a5.2 5.2 0 0 1 0 7.4"/></symbol>
+  <symbol id="i-head" viewBox="0 0 16 16"><path d="M3 11V8a5 5 0 0 1 10 0v3"/><path d="M3 9.6h1.6V13H3.9a.9.9 0 0 1-.9-.9zM13 9.6h-1.6V13h.7a.9.9 0 0 0 .9-.9z" fill="currentColor" fill-opacity=".35"/></symbol>
+  <symbol id="i-q" viewBox="0 0 16 16"><path d="M5.7 6.1a2.3 2.3 0 1 1 3.4 2c-.8.4-1.1.9-1.1 1.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="8" cy="12.6" r="1.15" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></symbol>
+  <symbol id="i-kl" viewBox="0 0 16 16"><path d="M13 8H3m0 0 4-4M3 8l4 4"/></symbol>
+  <symbol id="i-kr" viewBox="0 0 16 16"><path d="M3 8h10m0 0-4-4m4 4-4 4"/></symbol>
+  <symbol id="i-ku" viewBox="0 0 16 16"><path d="M8 13V3m0 0L4 7m4-4 4 4"/></symbol>
+  <symbol id="i-kd" viewBox="0 0 16 16"><path d="M8 3v10m0 0-4-4m4 4 4-4"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="logo"><svg class="lg" viewBox="3 7 26 21" aria-hidden="true"><path d="M4 22h4l3-12 4 16 3-9 2 5h8"/></svg>K<b>Scope</b></div>
+  <div class="pill" id="conn"><span class="dot off" id="connDot"></span><span id="connText">not connected</span></div>
+  <button class="btn accent" id="connect" title="Connect: choose the radio's USB serial port (KScope must be running on the radio). Disconnect: let the port go">Connect radio</button>
+  <button class="btn" id="demoBtn" title="A made-up radio inside the page, to try KScope without a radio">Try without a radio</button>
+  <span class="sp"></span>
+  <span class="chips2"><span class="chip" id="audChip" title="The radio's sound over USB: how much comes, and how many samples were lost on the way. The rest is in the settings, under USB audio"><svg class="ic"><use href="#i-usb"/></svg><span class="ctx" id="audTxt"></span></span></span>
+  <div class="aout" id="aout"><span class="aout-g" id="aRecG"><button class="icon-btn" id="aRec" title="Record what comes from the radio as a WAV file (as it came: the volume, the voice filter and the squelch are not in it). Again: stop and save"><span class="recdot"></span><span class="rectxt">REC</span><span id="aRecT"></span></button></span><label class="aout-g" id="aVolG" title="How loud this computer plays it. The middle: as it comes from the radio"><span class="aout-l" aria-label="Volume"><svg class="ic"><use href="#i-vol"/></svg></span><input type="range" id="aVol" min="0" max="100" value="50"></label><span class="aout-g"><span class="aout-l" id="aoutL" aria-label="Audio Out"><svg class="ic"><use href="#i-head"/></svg></span><div class="seg small" id="snd"><button data-v="radio" class="on">Radio</button><button data-v="pc">Computer</button><button data-v="mute">Mute</button></div></span></div>
+  <button class="icon-btn" id="guideBtn" title="The KScope guide: what everything does, simply" aria-label="The KScope guide"><svg class="ic"><use href="#i-book"/></svg></button>
+  <div class="menuwrap"><button class="icon-btn" id="menuBtn" title="Settings and the demo" aria-haspopup="true"><svg class="ic"><use href="#i-gear"/></svg></button>
+    <div class="card menu hidden" id="menu">
+      <div class="mhead">Settings</div>
+      <label class="mrow"><input type="checkbox" id="autoStart" checked> Start on connect<span class="qm" data-tip="When the radio is connected, start again what you scanned last (the same kind: range or channels)."></span></label>
+      <label class="mrow"><input type="checkbox" id="pinNow" checked> Top card always visible<span class="qm" data-tip="On: the top card (the frequency, the level, the squelch, Pause) stays in view and only the cards under it scroll. Off: the whole right column scrolls, the top card too."></span></label>
+      <label class="mrow"><input type="checkbox" id="wfAuto" checked> Auto waterfall colours<span class="qm" data-tip="The waterfall's colours follow the noise floor of each sweep, so a noisy place does not paint everything yellow."></span></label>
+      <label class="mrow"><input type="checkbox" id="smoothAnim" checked> Smooth animation<span class="qm" data-tip="A new signal shows at once; as it fades, the trace, the bars and the green ring glide down to it instead of jumping, and a new waterfall row slides in. Off: each sweep drawn as it comes (lighter on a slow computer or phone)."></span></label>
+      <div class="mrow mtrace"><span class="qt">Channels by</span><div class="seg small" id="chOrder"><button data-v="freq" class="on">Frequency</button><button data-v="num">Number</button></div><span class="qm" data-tip="Where the channels stand in the picture and in the list: by frequency, or by their number in the radio's memory. The radio sweeps them the same way either way: those on its VHF input by number, then those on its UHF input (it changes band only twice a sweep, so each level is read settled)."></span></div>
+      <div class="mrow mtrace"><span class="qt">Trace</span><div class="seg small" id="trace"><button data-v="live" class="on">Live</button><button data-v="avg">Average</button><button data-v="f4hwn">F4HWN</button></div><span class="qm" data-tip="How the spectrum line and the channel bars are drawn (the waterfall, the threshold and the stops always use the real readings). Average: the last few sweeps together - the noise a steady line, so weak lasting signals stand out (as SDR programs do). F4HWN: as the radio's own spectrum - a signal up at once and down by half a sweep (over 128 points: 128 slots, down by a quarter), 128 columns each with its neighbours, the scale from the weakest reading to 5 dB over the strongest and stretched at the bottom, the line filled, a dotted peak line held about 1.5 s and then falling. Speed Fast and 128 points sweep as the radio does. Channels are drawn as Live in F4HWN (the radio has no such picture of them). Live: each sweep as it is."></span></div>
+      <div class="msep"></div>
+      <div id="audSect"><div class="mhead msub">USB audio<span class="qm" data-tip="The radio's sound on this computer, over the same USB cable: choose Audio Out: Computer in the top bar (Radio App 0.1.9 or newer). These settings are live while it plays here."></span></div>
+        <div class="mrow mtrace"><span class="qt">Path</span><div class="seg small" id="aPath"><button data-v="0">STD</button><button data-v="1" class="on">RAW</button></div><span class="qm" data-tip="STD: the sound as the radio's speaker gets it. RAW: straight from the receiver, before the radio's audio filter - brighter and noisier (the main receiver in FM only; the FM radio is always STD)."></span></div>
+        <div class="mrow mtrace"><span class="qt">Rate</span><div class="seg small" id="aRate"><button data-v="0">9.6k</button><button data-v="1">19.2k</button><button data-v="2" class="on">38.4k</button></div><span class="qm" data-tip="How many samples a second the radio sends. 9.6k: speech (to 4.8 kHz), the least data. 19.2k: in between. 38.4k (the default): the whole sound, the FM radio's music too (to 19 kHz). 16, 33 or 66 kB/s over USB."></span></div>
+        <label class="mrow"><input type="checkbox" id="aClean" checked> Voice filter<span class="qm" data-tip="This computer plays only 200 - 3400 Hz, where speech is: less hum and hiss. It stands aside for the FM radio (music). A recording is not changed by it."></span></label>
+        <label class="mrow"><input type="checkbox" id="aFmPause" checked> Pause sweep for FM in Audio<span class="qm" data-tip="On: while the Spectrum card shows Audio and the FM radio plays, the sweep stands - the main receiver's sweeping is heard as a faint noise under the FM radio. RF starts it again. While it stands nothing new is noted in Activity."></span></label>
+        <dl class="audstats" id="aStats"></dl>
+        <div class="audnote hidden" id="audNeed">Needs Radio App 0.1.9 or newer.</div>
+      </div>
+      <div class="msep"></div>
+      <button class="mrow" id="csv" title="Download the activity list as a CSV file (opens in Excel)"><svg class="ic"><use href="#i-down"/></svg> Export the activity (CSV)</button>
+      <button class="mrow" id="setExp" title="Download the settings as a file: the choices, the marked channels, the skipped frequencies and the saved set-ups (not Activity: that is the CSV)"><svg class="ic"><use href="#i-down"/></svg> Export the settings (a file)</button>
+      <button class="mrow" id="setImp" title="Bring in a settings file exported from KScope, in place of this browser's settings"><svg class="ic"><use href="#i-up"/></svg> Import settings...</button><input type="file" id="setFile" accept=".json,application/json" class="hidden">
+      <div class="impask hidden" id="impAsk"><span id="impText"></span><div><button class="btn small" id="impYes">Replace</button><button class="btn small" id="impNo">Cancel</button></div></div>
+      <button class="mrow" id="resetPanes" title="The controls' width, the spectrum's height and Activity's height as they were"><svg class="ic"><use href="#i-undo"/></svg> Reset the pane sizes</button>
+      <div class="msep"></div>
+      <a class="mrow" id="appRow" href="KScope-PC.app" download="KScope-PC.app" title="The app for the radio that goes with this page, kept with it (no internet needed): put it on the radio with UV Studio"><svg class="ic"><use href="#i-down"/></svg> Download the radio app<span class="mver" id="appVer"></span></a>
+      <button class="mrow" id="guideRow" title="What everything on the page and on the radio does, simply"><svg class="ic"><use href="#i-book"/></svg> The KScope guide</button>
+      <div class="mfoot"><span id="verText">KScope Page 1.0.0</span><span class="mlinks"><a href="https://github.com/dobrishinov/uvk1-kscope/releases/latest" target="_blank" rel="noopener" title="Every version, each with its KScope-PC.app, on GitHub">Releases</a> · <a href="https://github.com/dobrishinov/uvk1-kscope" target="_blank" rel="noopener">GitHub</a></span></div>
+    </div></div>
+</header>
+
+<main class="shell">
+  <section class="leftcol">
+    <div class="card piccard">
+      <div class="pichead"><span class="pleft"><span class="ptitle" id="specTitle">Spectrum</span><span class="seg small" id="specView"><button data-v="rf" class="on" title="The band: what the radio sweeps">RF</button><button data-v="audio" class="hastip off" aria-disabled="true">Audio</button></span></span><span class="psub" id="sub">connect a radio, or try without one</span><span class="psub" id="subA"></span><span class="sp"></span>
+        <span class="tools hist"><button class="icon2" id="back" title="Undo the last zoom (back to the range before)" disabled><svg class="ic"><use href="#i-undo"/></svg></button><button class="icon2" id="fwd" title="Redo the zoom you undid" disabled><svg class="ic"><use href="#i-redo"/></svg></button><button class="icon2" id="freeze" title="Freeze the picture to look at it (the radio carries on and the activity list fills). Again: live"><svg class="ic"><use href="#i-freeze"/></svg></button><button class="icon2" id="clearPic" title="Clear the picture: the peaks, the waterfall and the scale (automatic again); the sweep goes on"><svg class="ic"><use href="#i-trash"/></svg></button><button class="icon2" id="helpBtn" title="Mouse and keys"><svg class="ic"><use href="#i-help"/></svg></button></span></div>
+      <div class="pic" id="pic"><canvas id="spec" height="300"></canvas><canvas id="wf" height="280"></canvas><canvas id="aspec" class="av"></canvas><canvas id="awf" class="av"></canvas><div class="wfcur hidden" id="wfCur"></div><div class="swsplit" id="swSplit" title="Drag: the spectrum taller or shorter, the waterfall the rest (double click: back)"></div>
+        <div class="picempty hidden" id="picEmpty"><div class="pe-box"><div class="pe-t" id="peTitle">Connect your radio</div><div class="pe-s" id="peSub">Start KScope on the radio (F, 7), plug in the USB cable, then Connect radio. Or try the made-up demo radio first.</div>
+          <div class="pe-b" id="peBtns"><button class="btn accent" id="peConnect">Connect radio</button><button class="btn" id="peDemo">Try without a radio</button></div></div></div>
+        <div class="tip" id="tip"></div></div>
+      <div class="wfnote"><span class="wfl"><label class="wfc" title="How many dB the waterfall's colours cover. To the right fewer: weak signals stand out (the noise is brighter too). To the left more: only the strong ones are bright. A double click: the middle. Only the picture changes, not the stops"><span>Contrast</span><input type="range" id="wfCon" min="0" max="100" step="5" value="50"></label></span><small class="hint">click: listen · drag across: zoom · wheel: zoom · right click: center · ? for more</small><small class="hint" id="hintA">the sound as it comes from the radio · the dB scale on the left: drag, wheel</small><small id="wfSubA">newest on top · the last 18 s</small><small class="wfr"><span id="sweepInfo" title="How much a sweep measures and how fast"></span><span id="wfSub">newest on top</span></small></div>
+    </div>
+
+    <div class="hsplit" id="hsplit" title="Drag: the picture taller or shorter, Activity the rest (double click: back)"></div>
+
+    <div class="card fold actcard" data-fold="act"><h3 class="acthead"><span class="htitle">Activity<span class="qm" data-tip="What the radio listened to or noted: when it began, the frequency, the strongest level, how long. What plays now is the top row. A click on a frequency goes there. The download button saves it as a CSV file."></span></span><span class="seg small" id="actF" title="Show all, only what was listened to, only what was noted, or the FM receiver"><button data-v="all" class="on">All</button><button data-v="listened">Listened</button><button data-v="fm">FM</button><button data-v="logged">Noted</button></span><span class="tools"><button class="icon2" id="actClear" title="Clear the list"><svg class="ic"><use href="#i-trash"/></svg></button><button class="icon2" id="actCsv" title="Download as CSV (opens in Excel)"><svg class="ic"><use href="#i-down"/></svg></button></span></h3>
+      <div class="acttab"><table><thead><tr><th>Time</th><th>Frequency</th><th>Name</th><th>Peak</th><th>Length</th><th>How</th></tr></thead><tbody id="logLive"></tbody><tbody id="log"><tr><td colspan="6" class="empty">Nothing yet.</td></tr></tbody></table></div></div>
+  </section>
+
+  <div class="vsplit" id="vsplit" title="Drag: the controls wider or narrower (double click: back)"></div>
+
+  <aside class="side" id="side">
+    <!-- the now card: what the radio does, the buttons that act on it, Start / Pause at the bottom; one height in every state -->
+    <div class="nowwrap"><div class="card nowcard" id="listenCard">
+      <div class="nc-main">
+        <div class="nc-head"><span class="lt" id="lsTitle">Not running</span></div>
+        <div class="nb-freq"><span class="f" id="lf">-</span><span class="n" id="ln"></span></div>
+        <div class="meter" id="lmBox"><i id="lm" style="width:0"></i></div><div class="nmark hidden" id="nMark"><i class="dim"></i><i class="tick"></i></div><div class="sweep" id="lsAnim"><i></i></div>
+        <div class="nscale" id="nScale" title="The level over the noise the radio reads here, in dB"></div>
+        <div class="nb-text"><span id="ll"></span><span class="tone" id="tone" title="The sub-tone the station sends (CTCSS or DCS), as the radio hears it"></span></div>
+      </div>
+      <div class="nc-sep"></div>
+      <div class="row hidden" id="srcRow"><label>Listen on<span class="qm" data-tip="Broadcast FM: the main receiver (narrow, as it measures; it stops there) or the radio's FM receiver (wide FM, beside the sweep)."></span></label><div class="seg small fill" id="srcSeg" title="Broadcast FM: the main receiver (narrow FM, as it measures; it stops there) or the radio's FM receiver (proper wide FM, beside the sweep)"><button data-v="main">Main</button><button data-v="chip" class="on">FM</button></div></div>
+      <div class="row sqrow" id="lsActs"><label>Squelch<span class="qm" data-tip="Auto: the speaker opens only on a signal over the threshold. Open: always (noise too). Off: the speaker stays closed."></span></label><div class="seg small fill" id="sqm3" title="Auto: the speaker opens only on a signal over the threshold. Open: always (noise too, like MONITOR). Off: the speaker stays closed"><button data-v="0" class="on">Auto</button><button data-v="1">Open</button><button data-v="2">Off</button></div></div>
+      <div class="btnrow" id="scanBtns"><button class="btn go2" id="resume" disabled title="Stop listening and carry on with the sweep (the radio's MENU key does the same)">Continue</button><button class="btn" id="skip" disabled title="Carry on and never stop here again (channels without limit, range frequencies up to 32; F on the radio does the same). The list is right under these buttons, kept in this browser">Skip</button></div>
+      <div class="btnrow hidden" id="fmBtns"><button class="btn" id="fmPrev" title="The station before, among those over the threshold on the spectrum"><svg class="ic"><use href="#i-prev"/></svg><span>Prev</span></button><button class="btn" id="fmStop" title="The FM receiver off: the sweep goes on, nothing plays (Main instead: the same station on the main receiver, and it stops there)"><svg class="ic"><use href="#i-stop"/></svg><span>Stop</span></button><button class="btn" id="fmNext" title="The next station over the threshold on the spectrum"><span>Next</span><svg class="ic"><use href="#i-next"/></svg></button></div>
+      <div class="fmlist hidden" id="fmStations"><div class="skhead"><span>FM stations <b id="fmN"></b><span class="qm" data-tip="The broadcast stations saved in the radio (its FM radio list). Its play button plays one on the FM receiver; + Add playing adds the one that plays; Save to radio writes the list."></span></span><span class="hbtns"><button class="btn small" id="fmAdd" title="Add the station the FM receiver plays">+ Add playing</button><button class="btn small" id="fmSave" title="Write the list into the radio (it keeps 48)" disabled>Save to radio</button></span></div>
+          <div class="fmrows" id="fmList"><span class="empty">Connect a radio to read them.</span></div></div>
+      <div class="row skrow hidden" id="skipBox"><div class="sklab"><div class="skcol"><span>Skipped<span class="qm" data-tip="The sweep goes past them. Kept in this browser until you clear them; × takes one back, a click listens there."></span></span><small id="skipN"></small><button class="skclear" id="skipClear" title="Stop on them all again">Clear</button></div></div><div class="rlist sklist" id="skipList"></div></div>
+      <div class="nc-sep"></div>
+      <button class="btn accent go" id="go" disabled title="Start the sweep on the radio; then Pause / Resume. Changes made while it runs apply by themselves (Space)"><svg class="ic"><use href="#i-play"/></svg><span>Start</span></button>
+    </div></div>
+
+    <div class="sidescroll" id="sideScroll"><div class="sshade" aria-hidden="true"></div>
+    <div class="card fold" data-fold="scan" id="scanCard">
+      <h3><span class="htitle">Scan</span><div class="seg small" id="mode"><button data-mode="range" class="on" title="Sweep a range of frequencies: a spectrum and a waterfall">Range</button><button data-mode="channels" title="Sweep the radio's memory channels: a bar and a waterfall column for each">Channels</button><button data-mode="freq" title="Listen on one frequency you type: its level in time">Frequency</button></div></h3>
+      <div id="rangeBox">
+        <div class="rcap"><span>Range<span class="qm" data-tip="The frequencies to sweep: From - To (the two ends) or Center ± width (a middle and how far either side). Type any; the bands below fill them in."></span></span><div class="seg mini" id="rmode" title="From - To: the two ends. Center: a frequency in the middle and a width, with a line on the center"><button data-v="ft" class="on">From - To</button><button data-v="cs">Center ± width</button></div></div>
+        <div class="rtiles" id="ftRow"><label class="rtile"><small>From</small><input class="in" id="from" value="430.000" title="The lowest frequency, in MHz: type any"><span class="unit">MHz</span></label><label class="rtile"><small>To</small><input class="in" id="to" value="440.000" title="The highest frequency, in MHz: type any"><span class="unit">MHz</span></label></div>
+        <div class="rtiles hidden" id="csRow"><label class="rtile"><small>Center</small><input class="in" id="ctr" value="435.000" title="The frequency in the middle, in MHz (a right click on the spectrum moves it)"><span class="unit">MHz</span></label><label class="rtile"><small>± Width</small><input class="in" id="span" inputmode="decimal" value="3.200" title="How far either side of the center, in MHz: type any"><span class="unit">MHz</span></label></div>
+        <div class="rcap bcap"><span>Bands<span class="qm" data-tip="Common ranges in one click: it fills Range and, while scanning, sweeps there. Air is heard in AM by itself."></span></span></div><div class="bands" id="bands" title="Fill in a common range"><button data-r="26.965,27.405">CB</button><button data-r="28,29.7">10 m</button><button data-r="50,52">6 m</button><button data-r="88,108" title="FM broadcast: the FM receiver plays it">FM bc</button><button data-r="118,137" title="Airband (AM)">Air</button><button data-r="144,146" title="The 2 m amateur band">2 m</button><button data-r="156,162.025" title="Marine VHF">Marine</button><button data-r="162.4,162.55">WX</button><button data-r="430,440" class="on" title="The 70 cm amateur band">70 cm</button><button data-r="433.075,434.775">LPD</button><button data-r="446,446.2" title="PMR 446">PMR</button><button data-r="462.55,467.725">FRS</button></div>
+        <div class="rcap scap"><span>Sweep<span class="qm" data-tip="How the range is swept: how many points (the step follows from the width), the step itself, and how long each point is measured."></span></span></div>
+        <div class="row"><label>Points</label><div class="seg small fill" id="pts" title="How many frequencies a sweep measures at most: the step follows from the width (width = points x step). Fewer is faster (F4HWN's spectrum has 16 - 128)"><button data-v="16">16</button><button data-v="32">32</button><button data-v="64">64</button><button data-v="128">128</button><button data-v="256">256</button><button data-v="512" class="on">512</button><button data-v="1024">1k</button></div></div>
+        <div class="row start"><label>Step</label><div class="stepbox"><div class="stepgrid" id="step" title="How far apart the measured frequencies are: Points chooses it from the width, or choose one (for example the channel spacing). Greyed: more than 9000 points for this width"><button data-v="250">2.5k</button><button data-v="500">5k</button><button data-v="625">6.25k</button><button data-v="1250">12.5k</button><button data-v="2500" class="on">25k</button><button data-v="5000">50k</button><button data-v="10000">100k</button><button data-v="25000">250k</button><button data-v="50000">500k</button><button data-v="100000">1M</button></div>
+          <div class="stepinfo" id="stepInfo"></div></div></div>
+        <div class="row"><label>Speed</label><div class="seg small" id="speed" title="How long the radio waits on each frequency before it measures: Fast (the default) is quickest, Precise reads weak and strong signals more exactly"><button data-v="0" class="on">Fast</button><button data-v="1">Normal</button><button data-v="5">Precise</button></div></div><span id="region" class="hidden"></span>
+      </div>
+      <div id="freqBox" class="hidden">
+        <div class="tune"><button class="btn tb" id="tuneDn" title="One step down (while it listens here: at once; the Left arrow key does it too)"><svg class="ic"><use href="#i-skip"/></svg></button><div class="tunein"><input class="in" id="lsF" placeholder="145.500" inputmode="decimal" title="Type a frequency in MHz, then Enter or Listen: the radio goes there and stays"><span class="unit">MHz</span></div><button class="btn tb" id="tuneUp" title="One step up (while it listens here: at once; the Right arrow key does it too)"><svg class="ic"><use href="#i-plus"/></svg></button></div>
+        <div class="row"><label>Step</label><div class="seg small" id="tuneStep" title="How far the step buttons (and the Left and Right arrow keys) tune"><button data-v="625">6.25k</button><button data-v="1250">12.5k</button><button data-v="2500" class="on">25k</button><button data-v="10000">100k</button><button data-v="100000">1M</button></div></div>
+        <div class="recent hidden" id="recentBox"><div class="rhead"><span>Recent</span><button class="link" id="recentClear" title="Forget them all">Clear</button></div><div class="rlist" id="recent"></div></div>
+        <p class="note">Enter, or Listen at the top: the spectrum around it (as Range's Center ± width, with its width) and the radio listens there until Pause.</p>
+      </div>
+      <div id="chanBox" class="hidden">
+        <div class="groupbar"><button class="gs" id="gl" title="Scroll the groups left"><svg viewBox="0 0 10 10"><path d="M6.5 1.5 3 5l3.5 3.5"/></svg></button><div class="groups" id="lists" title="Show the channels of a band or of one of the radio's scan lists (the mouse wheel scrolls them)"><button data-l="all" class="on">All</button></div><button class="gs" id="gr" title="Scroll the groups right"><svg viewBox="0 0 10 10"><path d="M3.5 1.5 7 5 3.5 8.5"/></svg></button></div>
+        <div class="search"><svg class="ic"><use href="#i-search"/></svg><input class="in" id="chFind" placeholder="Find: name or frequency" title="Shows only the channels whose name or frequency has this text"><button id="chFindX" title="Clear the search"><svg class="ic"><use href="#i-x"/></svg></button></div>
+        <div class="selbar"><span id="selCount"></span><span class="selbtns"><button class="btn small" id="selAll" title="Select every channel shown">Select all</button><button class="btn small" id="selNone" title="Unselect every channel shown">None</button><button class="btn small hidden" id="selOnly" title="Unselect everything else: only the channels found stay selected">Only these</button></span></div>
+        <div class="chl" id="chl"><div class="empty">Connect a radio to read its channels.</div></div>
+        <div class="row"><label>Speed</label><div class="seg small" id="speedC" title="How long the radio waits on each channel before it measures (the same as for a range). Fast (the default) is quickest. The radio reads soon after tuning, while the level is still rising: Fast and Normal read low (Normal about 15 dB), Precise a few dB"><button data-v="0" class="on">Fast</button><button data-v="1">Normal</button><button data-v="5">Precise</button></div></div>
+        <p class="note" title="The radio reads each channel from its memory as it comes and switches between its VHF and UHF inputs itself. It listens on each channel's receive frequency (a repeater's output).">Any number of channels, in any band; each on its receive frequency.</p>
+      </div>
+      <div class="setups" id="setups"><div class="rcap"><span>Saved<span class="qm" data-tip="Set-ups with a name: what is scanned (the range, or the channels chosen), Speed, Receiver, Threshold and On a signal. A click brings one back; while scanning it starts at once. Kept in this browser; Settings (the gear at the top right) exports them with the rest."></span></span><button class="link" id="suAdd" title="Keep what is set now under a name">+ Save this set-up</button></div>
+        <div class="suname hidden" id="suName"><input id="suIn" maxlength="16" placeholder="A name" autocomplete="off" spellcheck="false"><button class="btn small" id="suOk">Save</button><button class="btn small" id="suNo">Cancel</button></div>
+        <div class="rlist hidden" id="suList"></div></div>
+    </div>
+
+    <div class="card fold" data-fold="rx" id="rxCard"><h3><span class="htitle">Receiver<span class="qm" data-tip="How the radio receives what it listens to. Mode: FM, AM (Auto: AM in the airband), USB. Filter: VFO as set on the radio, or narrower. Gain: Auto (AGC) or a fixed step down for strong signals near by."></span></span></h3>
+      <div class="row"><label>Mode</label><div class="seg small" id="rxm" title="How the radio demodulates what it listens to. Auto: AM in the airband, FM elsewhere. USB: single sideband (as the firmware's)"><button data-v="0" class="on">Auto</button><button data-v="1">FM</button><button data-v="2">AM</button><button data-v="3">USB</button></div></div>
+      <div class="row"><label>Filter</label><div class="seg small" id="rxf" title="The receive filter. Auto: a range with a step of 15 kHz or more the wide filter of the radio's own spectrum (F4HWN), otherwise - channels too - the VFO's. A change while scanning starts the scan again (the levels change). VFO = as the radio is set. Narrower hears weaker stations and splits close channels"><button data-v="a" class="on">Auto</button><button data-v="0">VFO</button><button data-v="1">25k</button><button data-v="2">12.5k</button><button data-v="3">6.25k</button></div></div>
+      <div class="row"><label>Gain</label><div class="seg small" id="rxg" title="Auto: the radio's AGC. The fixed steps lower the gain for strong signals near by (less overload)"><button data-v="0" class="on">Auto</button><button data-v="1">Max</button><button data-v="2">High</button><button data-v="3">Mid</button><button data-v="4">Low</button></div></div>
+      <div id="fmPart" class="hidden"><div class="row hidden"><label>FM radio</label><div class="seg small" id="fmSnd"><button data-v="chip" class="on">FM</button><button data-v="main">Main receiver</button></div></div>
+      </div>
+    </div>
+    <div class="card fold" data-fold="stop" id="stopCard"><h3><span class="htitle">Threshold<span class="qm" data-tip="How strong a signal must be to count. Auto: it follows the noise, Margin over it. Manual: as you set it (typed, the dashed line dragged, or the Up and Down arrow keys). Start goes back to Auto; a Manual threshold stays when the view zooms or moves."></span></span><small id="floorWrap" title="The noise the Auto threshold is set from (a quarter of the levels of the last sweep are under it)">noise <b id="floor">-</b></small></h3>
+      <div class="thrtop"><div class="seg small" id="thrMode" title="Auto: the threshold follows the noise (for channels with their own thresholds: each channel's noise). Manual: as you set it - typed, the dashed line dragged, or the Up and Down arrow keys. A Manual threshold stays when the view zooms or moves; Start goes back to Auto"><button data-v="auto" class="on">Auto</button><button data-v="manual">Manual</button></div>
+        <span class="sp"></span><input class="in thrv" id="thr" type="number" min="-128" max="-20" value="-100" title="A signal stronger than this counts (dBm, -128 to -20). Or drag the dashed line on the spectrum"><span class="unit">dBm</span></div>
+      <div class="lvl" title="Drag to set the threshold (amber); the grey part is the noise"><i id="lvNoise"></i><input type="range" id="thrR" min="-128" max="-20" step="1" value="-100" aria-label="Threshold"></div>
+      <div class="lvlscale"><span>-128</span><span>-74</span><span>-20 dBm</span></div>
+      <div class="row" id="marginRow"><label>Margin<span class="qm" data-tip="Auto: how far over the noise the threshold sits. More: only stronger signals stop it."></span></label><div class="seg small fill" id="marginS" title="Auto: how far over the noise the threshold is (each channel's own noise for channels). In Manual a click goes back to Auto"><button data-v="6">+6</button><button data-v="10">+10</button><button data-v="15" class="on">+15</button><button data-v="20">+20</button></div><span class="unit">dB</span></div>
+      <div id="chThr" class="hidden"><div class="subh">Channels</div>
+      <label class="chkrow" id="cthrRow"><input type="checkbox" id="showCthr" checked> A threshold per channel<span class="qm" data-tip="Channels only. Off: one threshold line for all the channels, the one you move. On (with Auto): each channel gets its own threshold from its own noise - thin marks on the bars, the values on hover."></span></label>
+      <label class="chkrow" id="loudRow"><input type="checkbox" id="loudCh" checked> Ignore channels noisy from the start<span class="qm" data-tip="Channels, with Auto. Each channel's threshold goes over the loudest of its own noise, however loud: what is loud from the first sweeps does not stop the scan; noise creeping up later raises it too. Off: a channel's noise counts only up to 12 dB over the others', so a station that never stops is not taken for noise. Turns on A threshold per channel."></span></label></div>
+      <input type="checkbox" id="auto" checked class="hidden">
+      <div class="subh">On a signal<span class="qm" data-tip="What the radio does when a signal is over the threshold: listen (and carry on after), note it in Activity, or ignore it."></span></div>
+      <div class="seg small fill acts" id="act"><button data-v="0" class="on" title="Listen: the radio stops there and plays it on its speaker, then carries on"><svg class="ic"><use href="#i-play"/></svg><span>Listen</span></button><button data-v="1" title="Note it: the radio does not stop, the page only writes it in Activity"><svg class="ic"><use href="#i-note"/></svg><span>Note it</span></button><button data-v="2" title="Ignore: the radio does not stop and nothing is written"><svg class="ic"><use href="#i-skip"/></svg><span>Ignore</span></button></div>
+      <div class="row" id="carryRow"><label for="holdR">Carry on<span class="qm" data-tip="Listen: how long after the signal ends the radio goes back to the sweep. At the end: never (it waits for Continue)."></span></label><input type="range" id="holdR" min="0" max="8" step="1" value="3" title="Listen: how long after the signal ends the radio goes back to the sweep; at the end: never (it waits for Continue)"><span class="unit holdv" id="holdV">2 s</span></div>
+      <div class="row" id="warmRow"><label for="warm">Warm-up<span class="qm" data-tip="Whole sweeps that only measure at a Start, before the radio may stop: the noise and the picture settle first. Then a second of silence measures how much more the radio reads while listening. Channels have their own warm-up: 2 s and 10 sweeps, or 5 s for a long list."></span></label><select class="in" id="warm" title="How many whole sweeps (every pass of an interlaced one) only measure before the radio may stop: the picture is full and the noise settled"><option value="1">1 sweep</option><option value="2" selected>2 sweeps</option><option value="3">3 sweeps</option><option value="5">5 sweeps</option></select><span class="unit">before the first stop</span></div>
+    </div>
+
+
+    </div>
+  </aside>
+</main>
+
+<div class="overlay hidden" id="helpBox" role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="card dlg">
+  <h3><span class="htitle">Mouse and keys</span><button class="icon2" id="helpClose" title="Close (Esc)" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></h3>
+  <div class="hgrid">
+    <div>
+      <div class="mhead">Spectrum</div>
+      <dl><dt><kbd>Click</kbd></dt><dd>listen there</dd>
+        <dt><kbd>Drag across</kbd></dt><dd>zoom into it</dd>
+        <dt><kbd>Wheel</kbd></dt><dd>zoom in / out around the pointer</dd>
+        <dt><kbd>Right click</kbd></dt><dd>center the range there</dd>
+        <dt><kbd>Drag</kbd> the dashed line</dt><dd>the threshold (Manual: kept on zoom, Start goes back to Auto)</dd>
+        <dt><kbd aria-label="Undo"><svg class="ic"><use href="#i-undo"/></svg></kbd> <kbd aria-label="Redo"><svg class="ic"><use href="#i-redo"/></svg></kbd></dt><dd>undo / redo a zoom</dd></dl>
+      <div class="mhead">Channels and waterfall</div>
+      <dl><dt><kbd>Click</kbd> a bar</dt><dd>listen on that channel</dd>
+        <dt><kbd>Click</kbd> the waterfall</dt><dd>listen there</dd>
+        <dt><kbd>Click</kbd> <svg class="ic kplay" aria-label="the play button"><use href="#i-play"/></svg> in the list</dt><dd>listen on that channel (as a click on its bar)</dd>
+        <dt><kbd>Click</kbd> a star</dt><dd>mark the channel in the picture; the marked ones are the group Marked</dd>
+        <dt><kbd>Double click</kbd> Contrast</dt><dd>the waterfall's colours as they were</dd>
+        <dt><kbd>Click</kbd> a saved set-up</dt><dd>bring it back (while scanning it starts)</dd></dl>
+      <div class="mhead">dBm scale (left)</div>
+      <dl><dt><kbd>Wheel</kbd></dt><dd>stretch</dd><dt><kbd>Drag</kbd></dt><dd>move up / down</dd><dt><kbd>Double click</kbd></dt><dd>automatic again</dd></dl>
+    </div>
+    <div>
+      <div class="mhead">Keyboard</div>
+      <dl><dt><kbd>Space</kbd></dt><dd>Start / Pause / Resume</dd>
+        <dt><kbd aria-label="Left arrow"><svg class="ic"><use href="#i-kl"/></svg></kbd> <kbd aria-label="Right arrow"><svg class="ic"><use href="#i-kr"/></svg></kbd></dt><dd>move the view a quarter; in Frequency: tune a step</dd>
+        <dt><kbd aria-label="Up arrow"><svg class="ic"><use href="#i-ku"/></svg></kbd> <kbd aria-label="Down arrow"><svg class="ic"><use href="#i-kd"/></svg></kbd></dt><dd>threshold 1 dB, with <kbd>Shift</kbd> 5 dB</dd>
+        <dt><kbd>Esc</kbd></dt><dd>close this or the menu</dd></dl>
+      <div class="mhead">On the radio</div>
+      <dl><dt><kbd>MENU</kbd></dt><dd>pause / continue (the FM receiver: off)</dd>
+        <dt><kbd>F</kbd></dt><dd>skip what it listens to</dd>
+        <dt><kbd>EXIT</kbd></dt><dd>end KScope-PC</dd></dl>
+      <div class="mhead">Panes</div>
+      <dl><dt><kbd>Drag</kbd> a line</dt><dd>between the panes: their sizes (double click: back)</dd>
+        <dt><kbd>Click</kbd> a title</dt><dd>fold a card</dd></dl>
+    </div>
+  </div></div></div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script src="protocol.js"></script>
+<script src="demo.js"></script>
+<script src="usbaudio.js"></script>
+<script src="guide.js"></script>
+<script src="guide-text.js"></script>
+<script src="core.js"></script>
+<script src="link.js"></script>
+<script src="frames.js"></script>
+<script src="scan.js"></script>
+<script src="draw.js"></script>
+<script src="mouse.js"></script>
+<script src="controls.js"></script>
+<script src="audio.js"></script>
+<script src="panes.js"></script>
+<script src="store.js"></script>
+<script src="start.js"></script>
+</body>
+</html>

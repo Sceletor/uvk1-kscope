@@ -1,0 +1,15 @@
+{
+  "name": "KScope - a scanner for the UV-K1 on your computer",
+  "short_name": "KScope",
+  "description": "An SDR-like spectrum and waterfall, a very fast channel scanner and the radio's sound over USB, for the Quansheng UV-K1 / UV-K5 V3 on the F4HWN firmware.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1c2a2e",
+  "theme_color": "#1c2a2e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

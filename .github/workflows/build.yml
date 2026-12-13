@@ -1,0 +1,54 @@
+name: Build and test
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: dobrishinov/uvk1-app-bench
+          path: uvk1-app-bench
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi python3
+      - name: Build
+        run: bash app/build.sh
+      - name: The radio app the page carries is the one just built, with the version the page says
+        run: |
+          cmp app/KScope-PC.app web/KScope-PC.app
+          grep -q "^const APP = '$(sed -n 's/^APP_VER="\(.*\)"/\1/p' app/build.sh)';" web/core.js
+      - name: Test the app in the bench
+        env:
+          WEB: ${{ github.workspace }}/uvk1-app-bench/web
+        run: node tests/test_kscope.js
+      - name: The app's USB audio in the bench
+        env:
+          WEB: ${{ github.workspace }}/uvk1-app-bench/web
+        run: node tests/test_audio.js
+      - name: Random commands at the app
+        env:
+          WEB: ${{ github.workspace }}/uvk1-app-bench/web
+        run: node tests/fuzz_kscope.js
+      - name: The documents' links and pictures
+        run: python3 tools/dev/links.py
+      - name: The page's scripts
+        run: for f in web/*.js; do node --check "$f"; done
+      - name: No name declared twice in the page's scripts; their formatting
+        working-directory: tools/dev
+        run: npm install --no-audit --no-fund && node names.js && npm run -s format-check
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: A browser for the page's tests
+        run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: The page with the demo radio
+        run: python tests/e2e_page.py
+      - name: The page with the app in the bench
+        run: python tests/e2e_radio.py --bench uvk1-app-bench/web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KScope-PC.app
+          path: app/KScope-PC.app
