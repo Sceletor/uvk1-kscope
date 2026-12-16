@@ -56,7 +56,7 @@ const gpioStart = R.regs[0x33];
 run(1200);
 send(1); run(300);
 const st0 = frames(host, 0x84)[0];
-check('HELLO: a STATE with the version (1.0.0: the byte 100), the tone registers and the FM player', st0 && st0.p.length === 17 && st0.p[8] === 100, st0 && `version byte ${st0.p[8]}`);
+check('HELLO: a STATE with the version (1.0.1: the byte 101), the tone registers and the FM player', st0 && st0.p.length === 17 && st0.p[8] === 101, st0 && `version byte ${st0.p[8]}`);
 snap(R, 'KScope: connected, nothing chosen yet');
 send(6); run(1500);
 const ch = frames(host, 0x83);
@@ -252,5 +252,27 @@ if (process.env.SHOTS) fs.writeFileSync(process.env.SHOTS, JSON.stringify(shots)
     const first = f.p[1] | f.p[2] << 8; for (let i = 0; i < f.p[3]; i++) if (f.p[4 + i] > 80) loud.push(first + i);
     if (f.p[0] & 0x40) break; }
   check('1.0.0: LIST_START again in the middle of a sweep: the next sweep starts at the first channel (the station only at its own place, 1022)', loud.length >= 1 && loud.every((k) => k === 1022), `loud at places ${loud}`);
+}
+// 1.0.1: a range with the step 833 is the airband's 8.33 kHz channels, 25/3 kHz apart exactly (each point rounded to 10 Hz); 8.330
+// kHz would drift 10 Hz every 3 points, 7.6 kHz by the top of 118 - 137 MHz. Carriers on the channels 118.00833 (place 1) and 136.99167
+// (place 2279): each loudest on its own place
+{ const d = bench({ signals: [[11800833, -60], [13699167, -60]] });
+  d.run(1000); d.send(1); d.run(300); d.send(7, [256 - 125, 2, 3]);
+  d.send(2, [...u32(11800000), ...u16(833), ...u16(2281), 0]); d.run(9000);
+  const lv = new Map();
+  for (const f of frames(d.host, 0x82).filter((x) => (x.p[0] & 1) === 0)) { const first = f.p[1] | f.p[2] << 8, st = f.p[0] & 0x20 ? 4 : 1; for (let i = 0; i < f.p[3]; i++) lv.set(first + i * st, f.p[4 + i]); }
+  const peak = (lo, hi) => { let k = lo; for (let i = lo; i <= hi; i++) if ((lv.get(i) || 0) > (lv.get(k) || 0)) k = i; return k; };
+  const p1 = peak(0, 6), p2 = peak(2270, 2280);
+  check('1.0.1: step 833 is 25/3 kHz exact: the carriers on 118.00833 and 136.99167 are loudest at places 1 and 2279 (8.330 kHz would put the top one 3 places off)',
+    lv.size === 2281 && p1 === 1 && p2 === 2279, `${lv.size} places; loudest at ${p1} (${lv.get(p1)}) and ${p2} (${lv.get(p2)})`);
+}
+// 1.0.1: Mode Auto listens in AM in the airband when the radio stops by itself (it was FM: only a listen the page asked for was AM)
+{ const af = (lo, sig) => { const d = bench({ signals: [[sig, -60]] }); const seen = [], on = d.R.onStub.bind(d.R);
+    d.R.onStub = (name) => { if (name === 'set_af') seen.push(d.R.cpu.r[0] & 0xFF); return on(name); };
+    d.run(1000); d.send(1); d.run(300); d.send(7, [256 - 100, 0, 30]); d.send(2, [...u32(lo), ...u16(2500), ...u16(81), 0]); d.run(4000);
+    const st = frames(d.host, 0x84).slice(-1)[0]; return [st.p[0], rd32(st.p, 2), seen.filter((v) => v !== 0).slice(-1)[0]]; };
+  const air = af(11900000, 12000000), two = af(14400000, 14500000);
+  check('1.0.1: Mode Auto, the radio stops by itself: AM (7) on 120.000 in the airband, FM (1) on 145.000',
+    air[0] === 3 && air[1] === 12000000 && air[2] === 7 && two[0] === 3 && two[1] === 14500000 && two[2] === 1, `air ${air}, 2 m ${two}`);
 }
 console.log(fails ? `${fails} FAILED` : 'PASS'); process.exit(fails ? 1 : 0);

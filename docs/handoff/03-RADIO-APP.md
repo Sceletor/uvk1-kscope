@@ -12,7 +12,7 @@ commands) and `audio_blob.c` (the USB audio) - `gen_assets.py`, `build.sh`, `sdk
 `bash app/build.sh` needs `arm-none-eabi-gcc` (13.2) and Python 3. It prints the size:
 
 ```
-KScope-PC.app 1.0.0: 3872 of 4096 B used (224 free), 3794 B of assets
+KScope-PC.app 1.0.1: 3928 of 4096 B used (168 free), 3794 B of assets
 ```
 
 The overlay is 4096 bytes and the link fails over it. The assets are 3840 bytes at most (`pack_app.py` refuses more).
@@ -66,7 +66,7 @@ Three things are short, and each was measured in the emulator (`tests/fuzz_kscop
 
 | | Has | Used | Note |
 |---|---|---|---|
-| The overlay (code) | 4096 | 3872 | 0.18 had 32 free; 0.19 moved the rare commands into a blob; 0.2.1: 288 free; 1.0.0 (all 1024 channels, two passes): 224 free |
+| The overlay (code) | 4096 | 3928 | 0.18 had 32 free; 0.19 moved the rare commands into a blob; 0.2.1: 288 free; 1.0.0 (all 1024 channels, two passes): 224 free; 1.0.1 (8.33k, Auto AM on its own stops): 168 free |
 | The assets | 3840 | 3794 | 1.0.0: the commands' blob reads the ticked channels in the sweep's order for an Unskip (+124); 46 free. Before: the texts, the helper library (816), four screens, the commands (724), the audio (1048). 0.20 took the USB AUDIO texts out: 148 bytes back; 0.2.0 added FM OFF: 20; 0.2.1's shorter FM line gave 4 back, its start mark took 16 (the audio blob sets the arena: 1082) |
 | The stack | 4092 at launch | least left 1084 (1.0.0; 324 with 0.2.1, 340 with 0.2.0) | the firmware wants 240 kept. The state `st_t` is about 2.7 KiB of it: the channels' thresholds 1024 (the table of 256 frequencies, 1536, went in 1.0.0), the arena 1070 |
 

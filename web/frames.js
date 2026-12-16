@@ -96,7 +96,7 @@ function onPoints(f) {
         let best = p[0],
           bv = -999;
         for (const f of p) {
-          const v = S.cur[Math.round((f * 10000 - S.scan.first) / S.scan.step)];
+          const v = S.cur[Math.round(fK(f * 10000))];
           if (v > bv) {
             bv = v;
             best = f;
@@ -227,7 +227,7 @@ function logOver(f) {
       t = S.scan.kind === 'list' && S.cthr && S.cthr[k0] ? S.cthr[k0] - 160 : thr();
     if (v === null || v < t) continue;
     const k = k0,
-      freq = S.scan.kind === 'range' ? S.scan.first + k * S.scan.step : S.scan.freqs[k];
+      freq = S.scan.kind === 'range' ? kF(k) : S.scan.freqs[k];
     onHit({ kind: 'hit', freq, peak: v, length: 0, logged: true });
   }
 }
@@ -238,11 +238,7 @@ function fmBtns() {
 function fmContext() {
   // where broadcast FM is: the FM stations, the Main | FM chip switch (in Squelch's place), the green chip on top
   const lf = S.state.mode === 'listen' ? S.state.freq : 0;
-  const fmBand =
-    running() &&
-    S.scan.kind === 'range' &&
-    isFmBc(S.scan.first) &&
-    isFmBc(S.scan.first + (S.scan.count - 1) * S.scan.step); /* the range swept is broadcast FM */
+  const fmBand = running() && S.scan.kind === 'range' && isFmBc(S.scan.first) && isFmBc(lastF()); /* the range swept is broadcast FM */
   const src = !!((S.state.fm || (lf ? isFmBc(lf) && (S.manual || chipOk()) : fmBand)) && (S.port || S.demo)); /* elsewhere it is always the main receiver */
   $('srcRow').classList.toggle('hidden', !src);
   $('lsActs').classList.toggle(
@@ -340,7 +336,7 @@ function renderNow() {
     tone = st.tone || '';
   } else if (F) {
     const f = st.fm * 10000,
-      k = S.scan && S.scan.kind === 'range' ? Math.round((f - S.scan.first) / S.scan.step) : -1,
+      k = S.scan && S.scan.kind === 'range' ? Math.round(fK(f)) : -1,
       v = k >= 0 ? S.cur[k] : null;
     title = 'FM receiver';
     big = `${(st.fm / 10).toFixed(1)} <span>MHz</span>`;
@@ -352,10 +348,7 @@ function renderNow() {
     const warm = (S.learning || S.ruleHold) && S.act === 0,
       left = warm ? warmLeft() : null; /* the warm-up in the now card, where you look */
     title = st.paused ? 'Paused' : warm ? 'Warm-up' : 'Running';
-    big =
-      S.scan.kind === 'range'
-        ? `${fmt(S.scan.first)} - ${fmt(S.scan.first + (S.scan.count - 1) * S.scan.step)} <span>MHz</span>`
-        : `${S.scan.count} <span>channels</span>`;
+    big = S.scan.kind === 'range' ? `${fmt(S.scan.first)} - ${fmt(lastF())} <span>MHz</span>` : `${S.scan.count} <span>channels</span>`;
     text =
       S.pendingListen && !st.paused
         ? `listens on ${fmt(S.pendingListen.f)} MHz after the warm-up`
@@ -415,7 +408,7 @@ function fmPeaks() {
     const v = S.cur[k];
     if (v === null || v === undefined || v < t) continue;
     if ((k > 0 && S.cur[k - 1] > v) || (k < n - 1 && S.cur[k + 1] >= v)) continue;
-    const f = Math.round((S.scan.first + k * S.scan.step) / 10000);
+    const f = Math.round(kF(k) / 10000);
     if (isFmBc(f * 10000) && !out.includes(f)) out.push(f);
   }
   return out.sort((a, b) => a - b);
@@ -442,7 +435,7 @@ function playFm(f01) {
   // a station: in the FM band's sweep, then the FM chip on it
   if (!S.port && !S.demo) return;
   S.fmHold = false;
-  if (!(running() && S.scan && S.scan.kind === 'range' && isFmBc(S.scan.first) && isFmBc(S.scan.first + (S.scan.count - 1) * S.scan.step))) {
+  if (!(running() && S.scan && S.scan.kind === 'range' && isFmBc(S.scan.first) && isFmBc(lastF()))) {
     if (S.mode !== 'range') $('mode').querySelector('button[data-mode=range]').click();
     const fb = $('bands').querySelector('button[data-r="88,108"]');
     if (fb) fb.click();
@@ -583,7 +576,7 @@ function onState(f) {
     /* the FM chip: a row in Activity when it stops or moves */
     if (S.fmSes) {
       const x = S.fmSes,
-        k = S.scan && S.scan.kind === 'range' ? Math.round((x.f * 10000 - S.scan.first) / S.scan.step) : -1;
+        k = S.scan && S.scan.kind === 'range' ? Math.round(fK(x.f * 10000)) : -1;
       onHit({
         kind: 'hit',
         t0: x.t,
@@ -633,14 +626,12 @@ function onState(f) {
   if (f.mode !== 'listen' && S.state.mode === 'listen')
     S.lwant = null; /* the listening ended: the next stop is the radio's own (the first channel on that frequency) */
   {
-    const k = f.mode === 'listen' && S.scan ? (S.scan.kind === 'range' ? Math.round((f.freq - S.scan.first) / S.scan.step) : listK(f.freq)) : -1;
+    const k = f.mode === 'listen' && S.scan ? (S.scan.kind === 'range' ? Math.round(fK(f.freq)) : listK(f.freq)) : -1;
     if (!S.lbar || S.lbar.k !== k) barBack(k >= 0 && S.scan && k < S.scan.count ? k : -1);
   } /* the listening left a channel: its bar back to what the sweep read (else it stays up and orange at the listening level) */
   if (f.mode === 'listen' && f.level !== null && S.scan) {
     const k =
-      S.scan.kind === 'range'
-        ? Math.round((f.freq - S.scan.first) / S.scan.step)
-        : listK(f.freq); /* the bar (or the trace's point) where it listens moves with its level, as the ring */
+      S.scan.kind === 'range' ? Math.round(fK(f.freq)) : listK(f.freq); /* the bar (or the trace's point) where it listens moves with its level, as the ring */
     if (k >= 0 && k < S.scan.count) {
       S.cur[k] = f.level;
       feed(k, f.level);
@@ -701,7 +692,7 @@ function liveRows() {
     L.push({ live: 'listen', t: S.ses.t, freq: S.ses.freq, name: S.ses.name, peak: S.ses.peak > -160 ? S.ses.peak : '-' });
   if (S.fmSes && (af === 'all' || af === 'fm')) {
     const f = S.fmSes.f * 10000,
-      k = S.scan && S.scan.kind === 'range' ? Math.round((f - S.scan.first) / S.scan.step) : -1;
+      k = S.scan && S.scan.kind === 'range' ? Math.round(fK(f)) : -1;
     L.push({ live: 'fm', t: S.fmSes.t, freq: f, peak: k >= 0 && S.peak[k] !== undefined ? Math.round(S.peak[k]) : '-' });
   }
   return L;

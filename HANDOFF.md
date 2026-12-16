@@ -15,7 +15,7 @@ A scanner for the Quansheng UV-K1 / UV-K5 V3 on the F4HWN firmware (v7, app API 
 
 | | State |
 |---|---|
-| Radio app 1.0.0 | 3872 of 4096 bytes of code (224 free), 3794 of 3840 bytes of assets, least stack 1084 bytes (240 must stay free). 0.2.1's code, and a channel scan of every ticked channel, all 1024 (no table of 256): the VHF input's by number, then the UHF input's. The audit of 10 December 2026: six fixes on 0.2.0, a mark where the sound starts again, and one fix on the page (part 3). 0.2.0 was tried by the owner on his UV-K1 on 7 December 2026; 1.0.0 tried by the owner on his UV-K1 on 13 December 2026: a channel scan of 123 channels with VHF and UHF mixed in the memory (the false stops of the first build found, the two passes fixed them, 0.5 s a sweep at Fast), broadcast FM on the FM chip beside a sweep of 88 - 108 MHz with its sound on the computer, the Audio view, a range of 18 - 226 MHz, a scan list (PMR). `bash app/build.sh` gives the same bytes every time |
+| Radio app 1.0.1 | 3928 of 4096 bytes of code (168 free; 1.0.0 had 224), 3794 of 3840 bytes of assets, least stack 1084 bytes (240 must stay free). 0.2.1's code, and a channel scan of every ticked channel, all 1024 (no table of 256): the VHF input's by number, then the UHF input's. The audit of 10 December 2026: six fixes on 0.2.0, a mark where the sound starts again, and one fix on the page (part 3). 0.2.0 was tried by the owner on his UV-K1 on 7 December 2026; 1.0.0 tried by the owner on his UV-K1 on 13 December 2026: a channel scan of 123 channels with VHF and UHF mixed in the memory (the false stops of the first build found, the two passes fixed them, 0.5 s a sweep at Fast), broadcast FM on the FM chip beside a sweep of 88 - 108 MHz with its sound on the computer, the Audio view, a range of 18 - 226 MHz, a scan list (PMR). `bash app/build.sh` gives the same bytes every time |
 | Page 1.0.0 | all tests pass (below). It carries the radio app 1.0.0 (Settings, Download the radio app; offline too). The in-page guide (12 December 2026, 18 subjects, English only: the font has no Cyrillic). With app 1.0.0 on his radio (13 December 2026, as the line above); the rest of rows A32 - A45 of `docs/TESTING.md` as he goes |
 | Installing, no internet | tested with a local server that is then stopped. **Not tested on GitHub Pages itself** |
 | The workflow | `.github/workflows/build.yml` builds the app and runs every test. **It has never run on GitHub**: the first push is its first run |
@@ -49,7 +49,7 @@ docs/        MANUAL.md, MANUAL.bg.md, PROTOCOL.md, TESTING.md, RELEASE.md, AUDIT
              handoff/ (the seven parts and the old history), images/
 tests/       test_kscope.js, test_audio.js, fuzz_kscope.js (the app in the emulator); e2e_page.py, e2e_radio.py (a browser);
              page/ (the page's checks, a file a theme)
-tools/       bundle.py (the page as one file), narrow.py (340 px), doc/ (the radio's screens as pictures),
+tools/       bundle.py (the page as one file), narrow.py (370 px, the narrowest rail), doc/ (the radio's screens as pictures),
              dev/ (names, formatting, faults.py)
 README.md, README.bg.md, CHANGELOG.md, HANDOFF.md, LICENSE (Apache-2.0), NOTICE, .github/workflows/build.yml
 ```
@@ -60,14 +60,14 @@ The emulator is the owner's `dobrishinov/uvk1-app-bench` (public), checked out n
 
 ```
 bash app/build.sh                                          # app/KScope-PC.app; prints the sizes
-WEB=../uvk1-app-bench/web node tests/test_kscope.js        # the app in the emulator: 54 checks
+WEB=../uvk1-app-bench/web node tests/test_kscope.js        # the app in the emulator: 56 checks
 WEB=../uvk1-app-bench/web node tests/test_audio.js         # its USB audio: 32 checks
 WEB=../uvk1-app-bench/web node tests/fuzz_kscope.js        # random commands; prints the least stack
-python3 tests/e2e_page.py                                  # the page with its made-up radio: 271 checks, 15 themes
+python3 tests/e2e_page.py                                  # the page with its made-up radio: 281 checks, 15 themes
 python3 tests/e2e_page.py --only audio,threshold           # some themes;  --block NAME one block;  --list all of them
 python3 tests/e2e_radio.py --bench ../uvk1-app-bench/web   # the page and the real app together: 56 checks
-python3 tools/dev/faults.py                                # 40 faults put in the page: each must be caught
-python3 tools/narrow.py web out/                           # the controls at 340 px with a wide font
+python3 tools/dev/faults.py                                # 46 faults put in the page: each must be caught
+python3 tools/narrow.py web out/                           # the controls at 370 px with a wide font
 (cd tools/dev && npm install && node names.js && npm run format-check)   # 259 names, none twice; Prettier
 black --check tests                                        # the tests' formatting (160 columns)
 python3 tools/dev/links.py                                 # every link and picture in the documents
@@ -94,7 +94,7 @@ Three numbers since page 0.8.0 and app 0.2.0; 1.0.0 is the first public version.
 1. **A green test is not the radio.** The emulator does not time the receiver chip and has no model of its squelch; anything about levels, timing or sound needs a try on the radio before it is called done (`docs/handoff/05-TESTS.md`).
 2. **One change, then the radio.** Several changes in one version made his reports hard to read.
 3. **Say what a default changes.** Nine defaults changed in 0.8.0; the two channel ticks make a station that is on the air at Start part of its channel's noise while it stays on. He was told.
-4. **The app is nearly full.** 224 bytes of code and 46 of assets are free (the stack has room now: 1084 bytes least); measure before promising a radio feature (`docs/handoff/03-RADIO-APP.md`).
+4. **The app is nearly full.** 168 bytes of code and 46 of assets are free (the stack has room now: 1084 bytes least); measure before promising a radio feature (`docs/handoff/03-RADIO-APP.md`).
 5. **The page's tests start from the old defaults** (`BASE` in `tests/page/waits.py`), so that each still checks what it was written for. The theme `install` and the block that takes the README's pictures open the page as a new visitor gets it.
 6. **Anything the page sends in parts with waits between** must end when the scan it started for is over (`sendThr` in `web/frames.js`: his console error at 0.8.0).
 7. **The font:** `--font` in `web/kscope.css` and `FONT` in `web/core.js` are one list (a canvas does not inherit the page's font). The two

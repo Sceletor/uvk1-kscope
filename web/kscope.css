@@ -645,7 +645,7 @@ button.mrow {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 12px minmax(340px, var(--rw));
+  grid-template-columns: minmax(0, 1fr) 12px minmax(370px, var(--rw));
   padding: 12px max(12px, calc(var(--sbw, 0px) + 8px)) 12px 14px;
 }
 .leftcol {
@@ -1725,8 +1725,9 @@ tbody tr:hover td {
   min-width: 0;
 }
 .stepgrid {
+  font-size: 13px;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr)); /* six even columns whatever the font: a wide one may not push the grid out of its card */
   gap: 3px;
   padding: 3px;
   border-radius: var(--r-box);
@@ -1738,8 +1739,8 @@ tbody tr:hover td {
   color: var(--muted);
   border-radius: var(--r-in);
   height: calc(var(--ctl) - 6px);
-  padding: 0;
-  font-size: 13px;
+  padding: 0 2px; /* a little room each side: less, and fitStep (scan.js) sets the words smaller */
+  font-size: inherit;
   font-weight: 600;
   white-space: nowrap;
 } /* two rows of a segment's buttons */
@@ -1838,6 +1839,7 @@ tbody tr:hover td {
   width: 100%;
   padding-left: 32px;
   padding-right: 30px;
+  padding-bottom: 2px; /* Selawik sits about 1 px low in the box: its words on the magnifier's line */
 }
 .search button {
   position: absolute;
@@ -2901,6 +2903,9 @@ kbd {
   #pts button {
     padding: 0 5px;
   }
+  #tuneStep button {
+    padding: 0 3px;
+  } /* six steps in Frequency's row beside its label (8.33k from 1.0.1) */
   .card {
     padding: 10px 12px;
   }

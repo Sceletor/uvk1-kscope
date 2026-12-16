@@ -76,7 +76,7 @@ function tone(samples, rate) {
 
 {
   const t = start();
-  check('the app says 1.0.0 (its byte: 100)', t.states.length && t.states[0].version === '1.0.0', t.states.length ? t.states[0].version : 'no state');
+  check('the app says 1.0.1 (its byte: 101)', t.states.length && t.states[0].version === '1.0.1', t.states.length ? t.states[0].version : 'no state');
   t.send(listen(43350000)); t.wait(400);
   check('listening, and no sound frames before the page asks for them', t.states.at(-1).mode === 'listen' && t.audio.length === 0, `${t.states.at(-1).mode}, ${t.audio.length} audio frames`);
   for (const [rate, hz] of [[0, 9600], [1, 19200], [2, 38400]]) {

@@ -310,10 +310,10 @@ function drawSpec(fromGlide) {
   if (!S.scan) return;
   const n = S.scan.count;
   if (S.scan.kind === 'range') {
-    const span = (n - 1) * S.scan.step,
+    const span = lastF() - S.scan.first,
       tick = [10000, 25000, 50000, 100000, 250000, 500000, 1000000, 2500000].find((t) => span / t <= 10) || 5000000;
     for (let f = Math.ceil(S.scan.first / tick) * tick; f <= S.scan.first + span; f += tick) {
-      const x = X((f - S.scan.first) / S.scan.step);
+      const x = X(fK(f));
       g.beginPath();
       g.moveTo(x, T * dpr);
       g.lineTo(x, H - B * dpr);
@@ -355,8 +355,8 @@ function drawSpec(fromGlide) {
       const ba = Math.max(bd.a, S.scan.first),
         bb = Math.min(bd.b, S.scan.first + span);
       if (bb <= ba) continue;
-      const xa = X((ba - S.scan.first) / S.scan.step),
-        xb = X((bb - S.scan.first) / S.scan.step);
+      const xa = X(fK(ba)),
+        xb = X(fK(bb));
       if (xb - xa < 24 * dpr && bd.a > S.scan.first) continue;
       let row = fb0() ? 1 : 0;
       while (rows.some((r) => r.row === row && !(xb < r.xa || xa > r.xb))) row++;
@@ -397,8 +397,8 @@ function drawSpec(fromGlide) {
       fb = Math.min(10800000, S.scan.first + span); /* the FM chip's band in view */
     if (fb > fa) {
       S.bandRows = Math.max(S.bandRows, 1);
-      const xa = X((fa - S.scan.first) / S.scan.step),
-        xb = X((fb - S.scan.first) / S.scan.step);
+      const xa = X(fK(fa)),
+        xb = X(fK(fb));
       g.save();
       g.setLineDash([5 * dpr, 4 * dpr]);
       g.strokeStyle = 'rgba(240,160,48,.32)';
@@ -508,7 +508,7 @@ function drawSpec(fromGlide) {
       }
     } /* the point under the pointer: a small ring */
     if (S.scan.center) {
-      const x = X((S.scan.center - S.scan.first) / S.scan.step);
+      const x = X(fK(S.scan.center));
       g.setLineDash([3 * dpr, 4 * dpr]);
       g.strokeStyle = 'rgba(255,255,255,.55)';
       g.lineWidth = dpr;
@@ -523,7 +523,7 @@ function drawSpec(fromGlide) {
       const fx = (x) => {
         const r = spec.getBoundingClientRect(),
           k = Math.max(0, Math.min(n - 1, Math.round(((x - L) / (r.width - L - RM)) * (n - 1))));
-        return S.scan.first + k * S.scan.step;
+        return kF(k);
       };
       const xa = S.selA * dpr;
       g.strokeStyle = 'rgba(240,160,48,.9)';
@@ -565,7 +565,7 @@ function drawSpec(fromGlide) {
     g.lineWidth = dpr;
     let lastEnd = [-1e9, -1e9];
     for (const c of S.channels.slice().sort((a, b) => a.freq - b.freq)) {
-      const k = (c.freq - S.scan.first) / S.scan.step;
+      const k = fK(c.freq);
       if (k < 0 || k > n - 1) continue;
       const x = X(k) - 4 * dpr,
         w = 8.5 * dpr + g.measureText(c.name).width,
@@ -720,7 +720,7 @@ function drawSpec(fromGlide) {
   if (S.state.fm && S.scan.kind === 'range') {
     // the FM chip's station: a green line and a bubble with its level from the sweep
     const ff = S.state.fm * 10000,
-      k1 = Math.round((ff - S.scan.first) / S.scan.step);
+      k1 = Math.round(fK(ff));
     if (k1 >= 0 && k1 <= n - 1) {
       const x = X(k1),
         lv = shown()[k1];
@@ -764,7 +764,7 @@ function drawSpec(fromGlide) {
   }
   if (S.state.mode === 'listen') {
     // the station listened to: a ring with a dot on it, and a bubble with what it is
-    const k0 = S.scan.kind === 'range' ? Math.round((S.state.freq - S.scan.first) / S.scan.step) : listK();
+    const k0 = S.scan.kind === 'range' ? Math.round(fK(S.state.freq)) : listK();
     if (k0 >= 0 && k0 <= n - 1) {
       const x = S.scan.kind === 'range' ? X(k0) : L * dpr + ((slot(k0) + 0.5) * (W - L * dpr - 10 * dpr)) / n,
         lv = S.state.level !== null ? (smooth() && S.lvView !== null && S.lvView !== undefined ? S.lvView : S.state.level) : shown()[k0],
@@ -800,7 +800,7 @@ function drawSpec(fromGlide) {
     }
   }
   if (S.pendingListen && S.scan.kind === 'range' && S.state.mode !== 'listen') {
-    const k = (S.pendingListen.f - S.scan.first) / S.scan.step; /* where it will listen: the line only, until it does */
+    const k = fK(S.pendingListen.f); /* where it will listen: the line only, until it does */
     if (k >= 0 && k <= n - 1) {
       g.strokeStyle = 'rgba(74,222,107,.9)';
       g.lineWidth = 2 * dpr;
@@ -811,7 +811,7 @@ function drawSpec(fromGlide) {
     }
   }
   if (S.state.mode === 'listen') {
-    const k = S.scan.kind === 'range' ? (S.state.freq - S.scan.first) / S.scan.step : listK();
+    const k = S.scan.kind === 'range' ? fK(S.state.freq) : listK();
     if (k >= 0 && k <= n - 1) {
       const x = S.scan.kind === 'range' ? X(k) : L * dpr + ((slot(k) + 0.5) * (W - L * dpr - 10 * dpr)) / n;
       g.strokeStyle = 'rgba(74,222,107,.9)';
@@ -922,7 +922,7 @@ function addRow(listening) {
   if (!S.scan) return;
   const n = S.scan.count,
     lo = $('wfAuto').checked && S.floor !== undefined ? S.floor - 3 : -125;
-  const k0 = !listening ? -1 : S.scan.kind === 'range' ? Math.round((S.state.freq - S.scan.first) / S.scan.step) : listK();
+  const k0 = !listening ? -1 : S.scan.kind === 'range' ? Math.round(fK(S.state.freq)) : listK();
   const v = S.cur.slice(0, n);
   if (k0 >= 0 && k0 < n && S.state.level !== null) v[k0] = S.state.level;
   wfData.unshift({ v, k0, lo });

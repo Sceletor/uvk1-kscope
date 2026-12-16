@@ -30,7 +30,7 @@ static void send(uint8_t type, const uint8_t *p, uint8_t n)
 }
 static void send_state(void)
 {
-    uint8_t p[17]; p[0] = g.mode; p[1] = g.paused; wr32(p + 2, g.listen_f); p[6] = g.level; p[7] = g.stay; p[8] = 100;  /* the version: 1.0.0 (its three digits; 0.2.1 was 21) */
+    uint8_t p[17]; p[0] = g.mode; p[1] = g.paused; wr32(p + 2, g.listen_f); p[6] = g.level; p[7] = g.stay; p[8] = 101;  /* the version: 1.0.1 (its three digits; 1.0.0 was 100, 0.2.1 21) */
     p[15] = (uint8_t)g.fmf; p[16] = (uint8_t)(g.fmf >> 8);   /* the FM chip's station (0.1 MHz), 0: off */
     for (uint8_t i = 0; i < 3; i++) { const uint16_t r = g.mode == M_LISTEN ? A->bk_read((uint8_t)(0x68u + i)) : 0x8000u; p[9 + 2 * i] = (uint8_t)r; p[10 + 2 * i] = (uint8_t)(r >> 8); }   /* CTCSS / DCS: the page decodes them */
     send(R_STATE, p, 17);
@@ -150,7 +150,7 @@ static bool skipped(uint32_t f) { for (uint8_t i = 0; i < g.nskip; i++) if (g.sk
 __attribute__((noinline)) static void step(void)
 {
     uint32_t f;
-    if (g.mode == M_RANGE) f = g.first + (uint32_t)g.idx * g.step;
+    if (g.mode == M_RANGE) f = g.first + (g.step == STEP_833 ? (uint32_t)A->uidivmod((uint32_t)g.idx * 2500u + 1u, 3u) : (uint32_t)g.idx * g.step);   /* 1.0.1: 833 is 25/3 kHz exact (the airband's 8.33 kHz channels), each point rounded to 10 Hz: no drift */
     else g.lastmem = next_ch(&g.cur, &g.band, &f);   /* a channel that cannot be read keeps its place, level 0 */
     uint8_t v = 0;
     if (in_region(f)) { tune(f); v = measure(); }
@@ -159,7 +159,7 @@ __attribute__((noinline)) static void step(void)
     const uint8_t th = g.mode == M_LIST && g.cthr[g.idx] ? g.cthr[g.idx] : (uint8_t)(g.thr + 160);   /* a channel's own threshold, or the common one */
     const bool over = v && v >= th && !skipped(f);
     if (g.nchunk == CHUNK) flush_points(0);
-    if (over && g.act == 0u && !g.paused && !g.fmf) { listen_on(f, false); g.lthr = (uint8_t)(th + g.loff); g.listen_mem = g.back == M_LIST ? g.lastmem : 0xFFFFu; return; }
+    if (over && g.act == 0u && !g.paused && !g.fmf) { listen_on(f, f >= AIR_LO && f <= AIR_HI);   /* 1.0.1: Mode Auto is AM in the airband on the radio's own stops too (it was FM) */ g.lthr = (uint8_t)(th + g.loff); g.listen_mem = g.back == M_LIST ? g.lastmem : 0xFFFFu; return; }
     advance();
 }
 

@@ -11,7 +11,7 @@ function kAt(ev) {
   const sl = Math.max(0, Math.min(n - 1, Math.floor((x - L) / ((r.width - L - 10) / n))));
   return S.scan.at ? S.scan.at[sl] : sl; /* the place under the pointer -> the channel standing there */
 }
-const freqAt = (k) => (S.scan.kind === 'range' ? S.scan.first + k * S.scan.step : S.scan.freqs[k]);
+const freqAt = (k) => (S.scan.kind === 'range' ? kF(k) : S.scan.freqs[k]);
 const SCALE_TIP = '<b>The dBm scale</b><br>drag: move it · wheel: stretch it<br>double click: automatic again';
 spec.addEventListener('mousemove', (ev) => {
   const r = spec.getBoundingClientRect(),
@@ -171,7 +171,7 @@ spec.addEventListener(
     ev.preventDefault();
     const k = kAt(ev);
     if (k === null) return;
-    const c = S.scan.first + k * S.scan.step,
+    const c = kF(k),
       [a0, b0] = rangeInputs(),
       z = ev.deltaY < 0 ? 0.5 : 2;
     let a = Math.round(c - (c - a0) * z),
@@ -241,7 +241,7 @@ spec.addEventListener('contextmenu', (ev) => {
   if (TOUCH || !S.scan || S.scan.kind !== 'range' || (!S.port && !S.demo)) return;
   const k = kAt(ev);
   if (k === null) return;
-  const c = S.scan.first + k * S.scan.step,
+  const c = kF(k),
     [a, b] = rangeInputs(),
     w = (b - a) / 2;
   if ($('rmode').querySelector('button.on').dataset.v === 'cs') $('ctr').value = fmt(c);
@@ -271,8 +271,8 @@ window.addEventListener('mouseup', () => {
       const r = spec.getBoundingClientRect(),
         n = S.scan.count;
       const k = (x) => Math.max(0, Math.min(n - 1, Math.round(((x - L) / (r.width - L - RM)) * (n - 1))));
-      const f0 = S.scan.first + k(Math.min(a, b)) * S.scan.step,
-        f1 = S.scan.first + k(Math.max(a, b)) * S.scan.step;
+      const f0 = kF(k(Math.min(a, b))),
+        f1 = kF(k(Math.max(a, b)));
       if (f1 - f0 >= 40000) setRange(f0, f1);
       else {
         const c = (f0 + f1) / 2;

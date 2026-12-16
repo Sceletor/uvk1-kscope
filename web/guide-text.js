@@ -21,7 +21,7 @@
           [
             "Get KScope-PC.app from this page: the settings, Download the radio app (it is kept with the page, so this works with no internet too). Put it on the radio with UV Studio, then close UV Studio: only one program can hold the radio's port.",
             "On the radio press F, then 7 (the Apps list) and start KScope-PC. It shows this page's address and waits.",
-            "Plug the USB-C cable into the computer, press Connect radio (top left) and choose the radio's port.",
+            "Plug a USB-C to USB-A data cable into the radio's USB-C port and the computer (not the two-pin programming cable), press Connect radio (top left) and choose the radio's port.",
             'The scan starts by itself (430 - 440 MHz the first time). Choose what to scan in the Scan card on the right.'
           ]
         ],
@@ -32,7 +32,7 @@
         ['h', 'What you need'],
         [
           'p',
-          'A Quansheng UV-K1 or UV-K5 V3 with the F4HWN firmware v7, a USB-C cable that carries data, and Chrome or Edge on a computer (on Android: Chrome 148 or newer). KScope never transmits, and the page sends nothing to the internet.'
+          'A Quansheng UV-K1 or UV-K5 V3 with the F4HWN firmware v7, an ordinary USB-C to USB-A cable that carries data (as for a phone; not the Kenwood two-pin programming cable, K1: KScope talks only over USB-C; a USB-C to USB-C cable does not work, so a phone needs a USB-C to USB-A adapter, OTG), and Chrome or Edge on a computer (on Android: Chrome 148 or newer). KScope never transmits, and the page sends nothing to the internet.'
         ]
       ]
     },
@@ -110,7 +110,7 @@
             ['From - To', 'the two ends; or Center ± width. Type any frequency'],
             ['Bands', 'common ranges in one click: CB, 2 m, Air, Marine, 70 cm, PMR, FM bc and others'],
             ['Points', 'how many points a sweep has, 16 - 1k: the step follows from the width'],
-            ['Step', 'or the step itself, 2.5k - 1M'],
+            ['Step', "or the step itself, 2.5k - 1M. 8.33k is the airband's channel spacing (Air sets it; radio app 1.0.1)"],
             ['Speed', 'Fast, Normal, Precise: how long the radio waits on a point before it reads (none, 1 ms, 5 ms)']
           ]
         ],
@@ -251,7 +251,7 @@
         [
           'dl',
           [
-            ['Mode', 'Auto, FM, AM, USB. Auto is AM in the airband, FM elsewhere'],
+            ['Mode', 'Auto, FM, AM, USB. Auto is AM in the airband, FM elsewhere, also where the sweep stops by itself'],
             ['Filter', 'Auto, VFO, 25k, 12.5k, 6.25k. Narrower hears weaker stations and splits close channels'],
             ['Gain', "Auto is the radio's AGC; a fixed step (High, Mid, Low) helps with strong signals near by"]
           ]
@@ -402,7 +402,7 @@
             ['A station on the air at Start', 'untick Ignore channels noisy from the start, or press Start again when it is quiet'],
             ['Weak signals', 'Speed Precise, Margin +6 or +10, a narrower Filter'],
             ['Strong signals near by', 'a fixed Gain step, Margin up'],
-            ['The airband', 'Bands: Air - Mode Auto listens in AM there'],
+            ['The airband', 'Bands: Air - the step 8.33k, one airband channel a point; Mode Auto listens in AM there'],
             ['Listening at the computer', 'Audio Out: Computer, Squelch Auto; REC to record'],
             ['No internet where you go', 'open the page once at home, or install it']
           ]
@@ -449,7 +449,10 @@
         [
           'dl',
           [
-            ['No port, or it will not open', 'close UV Studio; another cable (one with data lines); Chrome or Edge'],
+            [
+              'No port, or it will not open',
+              "close UV Studio; a USB-C to USB-A cable with data lines, in the radio's USB-C port (not the two-pin programming cable, not USB-C to USB-C); Chrome or Edge"
+            ],
             [
               'Radio App ...: update it',
               'the app on the radio is older than the page needs: put the one from the settings (Download the radio app) on the radio'

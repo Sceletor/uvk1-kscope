@@ -11,7 +11,7 @@ OBJCOPY=/opt/toolchain/bin/arm-none-eabi-objcopy
 command -v arm-none-eabi-gcc >/dev/null 2>&1 && { CC=arm-none-eabi-gcc; OBJCOPY=arm-none-eabi-objcopy; }
 APP=kscope
 APP_NAME="KScope-PC"
-APP_VER="1.0.0"
+APP_VER="1.0.1"
 APP_API_MIN=4                                  # the memory-channel service (mr)
 CFLAGS="-mcpu=cortex-m0plus -mthumb -Oz -fno-tree-sink -fno-reorder-blocks -fno-move-loop-invariants -fno-ipa-cp -fno-rerun-cse-after-loop -fno-expensive-optimizations -fno-tree-loop-im -std=gnu11 -ffreestanding -fno-builtin -fno-common \
   -fomit-frame-pointer -ffunction-sections -fdata-sections -Wall -Wextra -fno-tree-vrp -I$SDK -I. -DAPP_VER_STR=\"$APP_VER\""

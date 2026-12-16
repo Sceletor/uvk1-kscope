@@ -9,7 +9,7 @@ async def narrowest_controls_with_a_wide_font(b):
     q = await (await b.new_context(viewport=dict(width=1280, height=900))).new_page()
     await q.goto(URL)
     await q.add_style_tag(content="body, button, input, select { font-family: 'DejaVu Sans', Verdana, sans-serif !important; }")
-    await q.evaluate("document.documentElement.style.setProperty('--rw', '340px'); window.dispatchEvent(new Event('resize'))")
+    await q.evaluate("document.documentElement.style.setProperty('--rw', '370px'); window.dispatchEvent(new Event('resize'))")
     await q.click('#demoBtn')
     await linked(q)
     await q.click('#bands button[data-r="88,108"]')
@@ -34,7 +34,7 @@ async def narrowest_controls_with_a_wide_font(b):
     await q.click('#mode button[data-mode=channels]')
     await settled(q)
     o2 = await q.evaluate(out)
-    check('the controls at 340 px with a wide font: nothing runs out of a card (FM chip playing; Channels)', not o1 and not o2, f'{o1[:3]} {o2[:3]}')
+    check('the controls at 370 px (the narrowest rail) with a wide font: nothing runs out of a card (FM chip playing; Channels)', not o1 and not o2, f'{o1[:3]} {o2[:3]}')
     hs = await q.evaluate("""
         () => {
           const h = (s) => [
@@ -82,7 +82,7 @@ async def narrowest_controls_with_a_wide_font(b):
     await q.dispatch_event('#span', 'change')
     wv = await q.evaluate("(() => { const e = document.getElementById('span'); return [e.value, e.scrollWidth, e.clientWidth]; })()")
     check(
-        '± Width at 340 px with a wide font: 10.000 shows whole (no arrow over it)',
+        '± Width at 370 px with a wide font: 10.000 shows whole (no arrow over it)',
         wv[0] == '10.000' and wv[1] <= wv[2] and await q.get_attribute('#span', 'list') is None,
         f'{wv}',
     )

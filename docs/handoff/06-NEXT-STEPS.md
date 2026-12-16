@@ -4,6 +4,10 @@ The full reasoning is in `../AUDIT.md`. This is the order.
 
 ## Waiting for the owner
 
+- **1.0.1: page 1.0.1 / KScope-PC 1.0.1 (16 December 2026): not tried on a radio yet.** The 8.33k step (issue #3 by Erik, PR #4 by
+  kanalia7355: done here exactly, 25/3 kHz, not 8.330) and Mode Auto's AM on the radio's own stops in the airband (issue #2 by Erik).
+  Rows A46 - A48 of `../TESTING.md`. Then the replies on issues #2 and #3 and on PR #4 (not merged: 1.0.1 has it).
+
 - **1.0.0: page 1.0.0 / KScope-PC 1.0.0 (made as 0.8.0 / 0.2.1; 12 December 2026): the first public version, his to publish.** `../RELEASE.md` has the steps: the
   repository, the About text, Pages, the tag and the Release with `KScope-PC.app`. Then, on the real address: does the browser offer
   to install it, does the installed KScope open, does the address open with the network off (both were tested here only with a local
@@ -75,6 +79,11 @@ the caption "Channels", "A threshold per channel"). P3 was done as words in the 
 Each step is a version of its own, tried on the radio before the next.
 
 ## Parked
+
+- **TODO: ask F4HWN for each channel's modulation in the app API** (issue #2). `A->mr(APP_MR_READ, i, &c)` gives a channel's
+  `rx_frequency` and `name` only; `app_mr_channel_t` is 16 bytes with one spare byte, where the modulation (FM / AM / USB) could go.
+  With it, a channel scan could listen in each channel's own mode (an AM channel outside 108 - 137 MHz plays as FM now, with Mode
+  Auto). Until then: Mode AM by hand, or Mode Auto in the airband (1.0.1). A per-channel mode set on the page was not chosen.
 
 - The FM receiver drops at each sweep when a range goes past 840 MHz.
 - "With 512 points the step goes back to 50k": likely the fault fixed in 0.60 (the step was set again from Points at every load). To confirm with the owner.

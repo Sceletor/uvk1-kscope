@@ -42,7 +42,7 @@ $('appVer').textContent = 'KScope-PC ' + APP; /* the radio app this page carries
 function carryRow() {
   $('carryRow').classList.toggle('carry-off', S.act !== 0);
 } /* Carry on is Listen's */
-const fb0 = () => S.scan && S.scan.kind === 'range' && Math.min(10800000, S.scan.first + (S.scan.count - 1) * S.scan.step) > Math.max(6400000, S.scan.first);
+const fb0 = () => S.scan && S.scan.kind === 'range' && Math.min(10800000, lastF()) > Math.max(6400000, S.scan.first);
 let BANDS = null;
 function bandsAll() {
   // the bands of the buttons and of "More bands" (not FM bc: the FM chip's band is drawn on its own)
@@ -65,7 +65,7 @@ function fmBack() {
   const L = S.lastListen;
   if (!L || !L.fm || !S.scan || S.scan.kind !== 'range') return;
   const f = L.fm * 10000;
-  if (f >= S.scan.first && f <= S.scan.first + (S.scan.count - 1) * S.scan.step) write(P.cmd.fm(L.fm));
+  if (f >= S.scan.first && f <= lastF()) write(P.cmd.fm(L.fm));
 }
 function listenAt(f, manual) {
   // listen there; a broadcast station goes to the FM chip if chosen
@@ -117,7 +117,7 @@ const listenTyped = () => {
   } /* a broadcast station: the FM band swept, the FM receiver on it */
   S.manual = true;
   S.manualAt = performance.now();
-  const inView = S.scan && S.scan.kind === 'range' && running() && f > S.scan.first && f < S.scan.first + (S.scan.count - 1) * S.scan.step;
+  const inView = S.scan && S.scan.kind === 'range' && running() && f > S.scan.first && f < lastF();
   if (inView) {
     if (S.pendingListen) S.pendingListen.f = f;
     else listenAt(f);
@@ -133,7 +133,12 @@ function tune(dir) {
   // a step up or down: at once while it listens on your frequency
   const st = Number(segVal('tuneStep').v),
     f0 = MHz($('lsF').value),
-    f = ((f0 >= 1800000 ? Math.round(f0 / st) : 0) + dir) * st;
+    f =
+      st === ST833
+        ? Math.floor(
+            (2500 * ((f0 >= 1800000 ? Math.round((f0 * 3) / 2500) : 0) + dir) + 1) / 3
+          ) /* 25/3 kHz from 0: on the airband's channels (each 25k is three) */
+        : ((f0 >= 1800000 ? Math.round(f0 / st) : 0) + dir) * st;
   if (!(f >= 1800000 && f <= 130000000)) return;
   $('lsF').value = fmtIn(f);
   if ((S.manual && S.state.mode === 'listen') || S.pendingListen) listenTyped();
@@ -301,6 +306,7 @@ $('bands').onclick = (e) => {
     $('to').value = b.toFixed(3);
   }
   if (c.dataset.r === '88,108') setStep(10000);
+  else if (c.dataset.r === '118,137' && !no833()) setStep(ST833); /* the airband: its 8.33k channels (12.5k with an older radio app, as Points) */
   else stepFromPoints(); /* broadcast FM: 100 kHz, the stations' raster (Points alone would give 250k at 128) */
   applySoon('range');
 };
@@ -551,7 +557,7 @@ const fmHintGo = () => {
     let best = p[0],
       bv = -999;
     for (const f of p) {
-      const v = S.cur[Math.round((f * 10000 - S.scan.first) / S.scan.step)];
+      const v = S.cur[Math.round(fK(f * 10000))];
       if (v > bv) {
         bv = v;
         best = f;
@@ -797,7 +803,7 @@ function goTo(f) {
     playFm(Math.round(f / 10000));
     return;
   }
-  if (S.scan && S.scan.kind === 'range' && running() && f >= S.scan.first && f <= S.scan.first + (S.scan.count - 1) * S.scan.step) {
+  if (S.scan && S.scan.kind === 'range' && running() && f >= S.scan.first && f <= lastF()) {
     listenAt(f);
     return;
   }

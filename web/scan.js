@@ -16,7 +16,8 @@ function stepFromPoints() {
   const [a, b] = rangeInputs(),
     n = Number(segVal('pts').v),
     want = (b - a) / Math.max(1, n - 1);
-  const opts = Array.from($('step').querySelectorAll('button'), (o) => Number(o.dataset.v)),
+  /* 8.33k only by hand or with Air: elsewhere it is no raster */
+  const opts = Array.from($('step').querySelectorAll('button'), (o) => Number(o.dataset.v)).filter((v) => v !== ST833),
     st = opts.find((v) => v >= want) || opts[opts.length - 1];
   setStep(st);
 }
@@ -31,13 +32,29 @@ function stepInfo() {
   const [a, b] = rangeInputs(),
     w = b - a,
     ok = a > 0 && w > 0;
+  const b833 = $('step').querySelector(`button[data-v="${ST833}"]`);
+  if (no833() && b833.classList.contains('on')) setSeg('step', $('step').querySelector('button[data-v="1250"]')); /* an older radio app sweeps 12.5k instead */
   for (const x of $('step').querySelectorAll('button')) {
-    const n = Math.floor(w / Number(x.dataset.v)) + 1;
-    x.disabled = ok && n > 9000 && !x.classList.contains('on');
-    x.title = ok ? `${Math.min(n, 9000)} points across ${fmtW(w)}` : '';
+    const n = nPts(w, Number(x.dataset.v));
+    x.disabled = (ok && n > 9000 && !x.classList.contains('on')) || (x === b833 && no833());
+    x.title =
+      x === b833 && no833()
+        ? `Needs Radio App 1.0.1 or newer on the radio (it has ${S.info.version})`
+        : ok
+          ? `${Math.min(n, 9000)} points across ${fmtW(w)}`
+          : '';
   }
-  const n = ok ? Math.min(9000, Math.floor(w / stepV()) + 1) : 0;
-  $('stepInfo').textContent = ok ? `${n} points across ${fmtW(w)}${Math.floor(w / stepV()) + 1 > 9000 ? ' (cut at 9000)' : ''}` : 'Set the range first';
+  const n = ok ? Math.min(9000, nPts(w, stepV())) : 0;
+  $('stepInfo').textContent = ok ? `${n} points across ${fmtW(w)}${nPts(w, stepV()) > 9000 ? ' (cut at 9000)' : ''}` : 'Set the range first';
+}
+function fitStep() {
+  // six in a row: where the rail is narrow (or the font wider than the page's own) the Step grid's words a size or two smaller
+  const g = $('step');
+  if (!g.offsetWidth) return;
+  for (const z of ['', '12px', '11px', '10px']) {
+    g.style.fontSize = z;
+    if (![...g.children].some((x) => x.scrollWidth > x.clientWidth)) break;
+  }
 }
 const fmtW = (w) => (w >= 100000 ? +(w / 100000).toFixed(3) + ' MHz' : +(w / 100).toFixed(2) + ' kHz');
 function startRange() {
@@ -57,7 +74,7 @@ function startRange() {
     a = Math.max(a, S.info.lo);
     b = Math.min(b, S.info.hi);
   }
-  const count = Math.min(9000, Math.floor((b - a) / step) + 1);
+  const count = Math.min(9000, nPts(b - a, step));
   if (count < 2) {
     toast(`This range is outside what the radio can tune (${fmt(S.info.lo)} - ${fmt(S.info.hi)} MHz).`);
     return;
@@ -71,7 +88,7 @@ function startRange() {
   showListen();
   setTimeout(fmContext, 0);
   $('sweepInfo').textContent = `${count} points`;
-  $('sub').textContent = `${fmt(a)} - ${fmt(a + (count - 1) * step)} MHz · step ${step / 100} kHz`;
+  $('sub').textContent = `${fmt(a)} - ${fmt(kF(count - 1, { first: a, step }))} MHz · step ${step === ST833 ? '8.33' : step / 100} kHz`;
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function toast(msg) {
@@ -229,8 +246,7 @@ const thr = () => Math.max(THR_MIN, Math.min(THR_MAX, Math.round(Number($('thr')
 const HOLDS = [0.2, 0.5, 1, 2, 3, 5, 10, 20, 'never'];
 const holdS = () => HOLDS[Number($('holdR').value)] || 3;
 const holdV = () => (holdS() === 'never' ? 255 : Math.round(holdS() * 10));
-const fmRange = () =>
-  S.scan && S.scan.kind === 'range' && isFmBc(S.scan.first) && isFmBc(S.scan.first + (S.scan.count - 1) * S.scan.step) && segVal('fmSnd').v === 'chip';
+const fmRange = () => S.scan && S.scan.kind === 'range' && isFmBc(S.scan.first) && isFmBc(lastF()) && segVal('fmSnd').v === 'chip';
 const LOFF = { 0: 25, 1: 17, 5: 6 }; /* measured on a UV-K1: Fast, Normal, Precise; the same on VHF and UHF */
 const loffNow = () =>
   Math.max(

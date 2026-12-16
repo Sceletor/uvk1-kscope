@@ -16,7 +16,7 @@ KScope puts a Quansheng **UV-K1 / UV-K5 V3** with the [F4HWN firmware](https://g
 
 ## Features
 
-- An SDR-like spectrum and waterfall of any range, 2.5 kHz - 1 MHz steps, up to 1024 points, with the names of your memory channels over their frequencies
+- An SDR-like spectrum and waterfall of any range, 2.5 kHz - 1 MHz steps (8.33 kHz for the airband too), up to 1024 points, with the names of your memory channels over their frequencies
 - A very fast scanner for the radio's memory channels and scan lists, all 1024 if you like: a bar and a waterfall column for each; 123 channels take 0.5 s on a UV-K1 at Fast (about 250 a second)
 - Each channel its own threshold, from its own noise; channels that are noisy from the start do not stop the scan
 - Stops on a signal, plays it, and carries on a moment after it ends - or only notes it
@@ -47,8 +47,10 @@ The pictures are from a real UV-K1.
 ## Requirements
 
 - A Quansheng UV-K1 or UV-K5 V3 with F4HWN v7 (app API level 4)
-- A USB-C data cable
+- An ordinary **USB-C to USB-A** cable that carries data (as for a phone): USB-C into the radio, USB-A into the computer. **Not** the Kenwood programming cable with two round pins (K1) for the side jack: KScope talks to the radio only over its USB-C port. A USB-C to USB-C cable does not work: on a computer or a phone with USB-C only, use a USB-C to USB-A adapter (OTG) in front of the cable
 - Chrome or Edge (Web Serial); on Android, Chrome 148 or newer
+
+![An ordinary USB-C to USB-A data cable, not the Kenwood two-pin programming cable](docs/images/usb-cable-a.svg)
 
 ## Install
 
@@ -60,7 +62,7 @@ The pictures are from a real UV-K1.
 
 **1. Start KScope-PC on the radio** (`F`, `7`, KScope-PC). It shows the page's address and waits.
 
-**2. Connect.** Plug in the cable, open the page, press **Connect radio** and choose the radio's port. The scan starts by itself.
+**2. Connect.** Plug the USB-C cable into the radio and the computer, open the page, press **Connect radio** and choose the radio's port. The scan starts by itself.
 
 **3. Choose what to scan** in the Scan card: a **Range** (type it, or pick a band), your **Channels**, or one **Frequency**.
 

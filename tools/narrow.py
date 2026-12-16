@@ -1,4 +1,4 @@
-"""The controls at their narrowest (340 px) with a wide font: nothing may run out of its card."""
+"""The controls at their narrowest (370 px) with a wide font: nothing may run out of its card."""
 import asyncio, os, sys
 from playwright.async_api import async_playwright
 WEB, OUT, FONT = sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'DejaVu Sans'
@@ -15,7 +15,7 @@ async def main():
         b = await p.chromium.launch(args=['--no-sandbox'])
         pg = await (await b.new_context(viewport=dict(width=1280, height=900))).new_page()
         await pg.goto(URL); await pg.add_style_tag(content=f"body, button, input, select {{ font-family: '{FONT}' !important; }}")
-        await pg.evaluate("document.documentElement.style.setProperty('--rw', '340px'); window.dispatchEvent(new Event('resize'))")
+        await pg.evaluate("document.documentElement.style.setProperty('--rw', '370px'); window.dispatchEvent(new Event('resize'))")
         bad = {}
         await pg.evaluate("document.getElementById('autoStart').checked = false")   # 0.8.0: on by default; this script starts each scan itself
         await clk(pg, '#demoBtn'); await pg.wait_for_timeout(600)

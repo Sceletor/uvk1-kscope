@@ -2,13 +2,13 @@
 
 ## The release checklist (on a radio)
 
-Page 1.0.0 with app KScope-PC 1.0.0 (the one the page carries: ⚙, Download the radio app; older apps get "update it"). The steps were written with the defaults before 0.8.0: where a step names a setting, set it as the step says. About half an hour. Every step passes before a version is published; a step that
+Page 1.0.1 with app KScope-PC 1.0.1 (the one the page carries: ⚙, Download the radio app; older apps get "update it"). The steps were written with the defaults before 0.8.0: where a step names a setting, set it as the step says. About half an hour. Every step passes before a version is published; a step that
 does not, written down with what was seen (the speed, the band, the level).
 
 | # | Do | You should see |
 |---|---|---|
 | 1 | ⚙, **Download the radio app**; install that `KScope-PC.app` with UV Studio (delete an older `KScope` from the radio's list); close UV Studio; on the radio `F`, `7`, KScope-PC, no cable | the radio's "waiting" screen |
-| 2 | Plug the cable in, open the page in Chrome or Edge, **Connect radio**, choose the port | "Radio App 1.0.0" in the top bar; the radio's screen says connected; with Start on connect on (the default since 0.8.0) the scan starts by itself; Channels lists the radio's channels and its scan lists |
+| 2 | Plug the USB-C to USB-A data cable into the radio's USB-C port and the computer, open the page in Chrome or Edge, **Connect radio**, choose the port | "Radio App 1.0.1" in the top bar; the radio's screen says connected; with Start on connect on (the default since 0.8.0) the scan starts by itself; Channels lists the radio's channels and its scan lists |
 | 3 | Range 430 - 440 MHz, 25k, On a signal: Listen, **Start** at Speed **Fast**; then the same at **Normal** and at **Precise** | the warm-up's words, then the threshold line; it stops on a station and the speaker plays it; a few seconds after the station ends it sweeps on. With a strong station and with a weak one, at each speed |
 | 4 | Click an empty place in the spectrum | the green line there; in the now card the level bar's mark stands where the level is (about +0 dB over the noise) |
 | 5 | While it listens to a station: **Continue**; at the next stop **Skip**; at another stop `F` on the radio | Continue: back to the sweep. Skip and `F`: on, and never a stop there again; the frequency under Skipped (× takes it back) |
@@ -79,6 +79,9 @@ is in the top bar, the settings and the numbers are in ⚙ under USB audio. New 
 | A43 | With internet, open the page (or the installed KScope) once; then the network off: ⚙, **Download the radio app**; install that file with UV Studio and connect | the row says KScope-PC 1.0.0; the file downloads with no internet; the top bar says "Radio App 1.0.0"; with an older app on the radio it says "update it to 1.0.0" and Start is grey |
 | A44 | Channels: **Select all** (with more than 256 channels in the radio, if you have them), Speed Fast, Start; after a minute look at the numbers under the waterfall | the top card says every channel ("N channels"); the sweep goes on with no message; a sweep takes about 4 ms a channel at Fast (about 1 s for 250); stops and Skip work on channels past the 256th |
 | A45 | Channels with VHF and UHF channels mixed in the memory (as a repeater's V and U pair), **All**, Speed Fast, Start; let the warm-up end and wait a few minutes | the empty channels' bars near the noise of a range scan, not 15 - 25 dB higher; no stops of 0.4 - 2 s on nothing, and none again after Continue (the first build of 1.0.0 did this) |
+| A46 | Bands: **Air**; look at Step; **Start**, Mode Auto; a tower or an aircraft you can hear (or a signal generator on 118.00833 / 136.99167 MHz) | Step 8.33k chosen by Air, "2281 points across 19 MHz"; the peak on the channel's own point (hover: 118.00833 or 136.99167, not 118.008 / 136.989) |
+| A47 | The same range, Mode **Auto**, On a signal: **Listen**; let the sweep stop by itself on a station | the radio listens in AM (speech clear, not the FM noise); 145 MHz with the same Mode Auto stops in FM |
+| A48 | Frequency: Step **8.33k**, type 118.004, the + and - buttons | 118.00833 up, 117.99167 down, then 118.01667, 118.025; with KScope-PC 1.0.0 on the radio 8.33k is greyed in Range's Step ("Needs Radio App 1.0.1") |
 
 Without a radio first: the tests below, and the page's **Try without a radio**.
 

@@ -151,8 +151,16 @@ const S = {
 };
 const fmt = (f) => (f / 100000).toFixed(5).replace(/0{1,2}$/, ''),
   MHz = (s) => Math.round(parseFloat(String(s).replace(',', '.')) * 100000);
-const PAGE = '1.0.0';
-const APP = '1.0.0'; /* the radio app this page carries (web/KScope-PC.app, Settings: Download the radio app); app/build.sh's APP_VER */
+const PAGE = '1.0.1';
+const APP = '1.0.1'; /* the radio app this page carries (web/KScope-PC.app, Settings: Download the radio app); app/build.sh's APP_VER */
+/* a range's points. The 8.33k step (833) is 25/3 kHz exact, as the radio app 1.0.1 sweeps it (the frequency at place k is
+   first + floor((2500k + 1) / 3) in 10 Hz, the airband's channels to the 10 Hz, not 8.330 kHz each, which drifts) */
+const ST833 = 833;
+/* kF: the frequency at place k; fK: the place of f (not rounded); lastF: the range's last frequency; nPts: the points a step gives across a width */
+const kF = (k, sc = S.scan) => sc.first + (sc.step === ST833 ? Math.floor((2500 * k + 1) / 3) : k * sc.step),
+  fK = (f, sc = S.scan) => (f - sc.first) / (sc.step === ST833 ? 2500 / 3 : sc.step),
+  lastF = (sc = S.scan) => kF(sc.count - 1, sc),
+  nPts = (w, st) => Math.floor(st === ST833 ? (w * 3) / 2500 : w / st) + 1;
 const FONT =
   "Selawik,'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',sans-serif"; /* the page's font for what is drawn on a canvas (--font in kscope.css) */
 const AV_NOTE = 'sweep paused for the Audio view'; /* the top card's line while ⚙ Pause sweep for FM in Audio holds the sweep */

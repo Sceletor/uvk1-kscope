@@ -571,3 +571,135 @@ async def names_under_bands_scales_and_versions(b):
         f'{vt0} | {vt1}',
     )
     await m.close()
+
+
+@block('channels', 'layout')
+async def step_833_the_airband(b):
+    # 1.0.1 (issue #3, PR #4): the 8.33k step, 25/3 kHz exact. Offered in Step and in Frequency's tuning; Points never picks it; Air sets it;
+    # the frequency at each place is the airband's channel to the 10 Hz; tuning by it snaps to that grid; greyed with a radio app older than
+    # 1.0.1; kept over a reload; the six-column Step grid at the narrowest width
+    m = await (await b.new_context(viewport=dict(width=1440, height=1000))).new_page()
+    e = []
+    m.on('pageerror', lambda x: e.append(str(x)))
+    await m.goto(URL)
+    await m.click('#demoBtn')
+    await linked(m)
+    await m.click('#mode button[data-mode=range]')
+    has = await m.evaluate(
+        "[!!document.querySelector('#step button[data-v=\"833\"]'), document.querySelector('#step button[data-v=\"833\"]').disabled,"
+        " document.querySelector('#tuneStep button[data-v=\"833\"]') && document.querySelector('#tuneStep button[data-v=\"833\"]').textContent,"
+        " getComputedStyle(document.getElementById('step')).gridTemplateColumns.split(' ').length, document.querySelectorAll('#step button').length]"
+    )
+    check('8.33k is offered in Step (not greyed with the demo) and in Frequency\'s tuning; Step is six columns, its eleven buttons two rows', has == [True, False, '8.33k', 6, 11], f'{has}')
+    picks = await m.evaluate(
+        """(async () => {
+          const out = [];
+          for (const pts of ['128', '256', '512', '1024']) {
+            document.querySelector(`#pts button[data-v="${pts}"]`).click();
+            for (const [a, c] of [['145', '146'], ['118', '137'], ['430', '440'], ['144', '146'], ['118', '118.5']]) {
+              document.getElementById('from').value = a; document.getElementById('to').value = c;
+              stepFromPoints();
+              out.push(document.querySelector('#step button.on').dataset.v);
+            }
+          }
+          return out;
+        })()"""
+    )
+    check('Points never picks 8.33k (145 - 146 MHz at 128 points wants 7.9 kHz: 12.5k, as before)', '833' not in picks and picks[0] == '1250', f'{picks}')
+    await m.click('#pts button[data-v="256"]')
+    await m.click('#bands button[data-r="88,108"]')
+    await m.click('#bands button[data-r="118,137"]')
+    s1 = await m.evaluate("document.querySelector('#step button.on').dataset.v")
+    await m.click('#pts button[data-v="1024"]')
+    await m.click('#bands button[data-r="118,137"]')
+    s2 = await m.evaluate("[document.querySelector('#step button.on').dataset.v, document.getElementById('stepInfo').textContent]")
+    check('Air sets 8.33k whatever Points is: 2281 points across 19 MHz', s1 == '833' and s2[0] == '833' and s2[1].startswith('2281 points'), f'{s1} {s2}')
+    await m.click('#go')
+    await m.wait_for_function("kscope.scan && kscope.scan.kind === 'range' && kscope.scan.step === 833", timeout=30000)
+    r = await m.evaluate(
+        """(() => {
+          const s = kscope.scan, bad = [];
+          for (let k = 0; k < s.count; k++) {
+            const exact = 11800000 + (k * 2500) / 3;
+            if (Math.abs(kF(k) - exact) > 0.5 || Math.round(fK(kF(k))) !== k) bad.push(k);
+          }
+          return [s.first, s.count, kF(1), kF(3), kF(2279), lastF(), bad.length, document.getElementById('sub').textContent];
+        })()"""
+    )
+    check(
+        'the range at 8.33k: 2281 places, each the airband channel to the 10 Hz (118.00833, 118.025, 136.99167, the last 137.000), each place read back from its frequency',
+        r[:7] == [11800000, 2281, 11800833, 11802500, 13699167, 13700000, 0] and 'step 8.33 kHz' in r[7],
+        f'{r}',
+    )
+    t = await m.evaluate(
+        """(() => {
+          document.querySelector('#tuneStep button[data-v="833"]').click();
+          const f = document.getElementById('lsF'), out = [];
+          f.value = '118.000'; tune(1); out.push(f.value); tune(1); out.push(f.value); tune(1); out.push(f.value);
+          f.value = '118.004'; tune(1); out.push(f.value);
+          f.value = '118.004'; tune(-1); out.push(f.value);
+          document.querySelector('#tuneStep button[data-v="2500"]').click();
+          return out;
+        })()"""
+    )
+    check('tuning by 8.33k: 118.00833, 118.01667, 118.025; from 118.004 up to 118.00833 and down to 117.99167 (on the 25/3 kHz grid)', t == ['118.00833', '118.01667', '118.025', '118.00833', '117.99167'], f'{t}')
+    old = await m.evaluate(
+        """(() => {
+          const d = kscope.demo, p = kscope.port, i = kscope.info;
+          kscope.demo = null; kscope.port = {}; kscope.info = { version: '1.0.0' };
+          stepInfo();
+          const b = document.querySelector('#step button[data-v="833"]'),
+            r = [b.disabled, b.title, document.querySelector('#step button.on').dataset.v];
+          document.querySelector('#bands button[data-r="118,137"]').click();
+          r.push(document.querySelector('#step button.on').dataset.v);
+          kscope.info = { version: '1.0.1' };
+          stepInfo();
+          r.push(b.disabled);
+          kscope.demo = d; kscope.port = p; kscope.info = i;
+          stepInfo();
+          return r;
+        })()"""
+    )
+    check(
+        'a radio app 1.0.0: 8.33k greyed ("Needs Radio App 1.0.1"), the step chosen goes to 12.5k, Air gives Points\' step; with 1.0.1 it is there again',
+        old[0] is True and old[1].startswith('Needs Radio App 1.0.1') and old[2] == '1250' and old[3] not in ('833', '') and old[4] is False,
+        f'{old}',
+    )
+    await m.click('#bands button[data-r="118,137"]')
+    await m.wait_for_timeout(1300)
+    await m.reload()
+    kept = await m.evaluate("document.querySelector('#step button.on').dataset.v")
+    check('8.33k is kept over a reload', kept == '833', kept)
+    check('no page errors with 8.33k', not e, f'{e}')
+    n = await (await b.new_context(viewport=dict(width=340, height=700))).new_page()
+    await n.goto(URL)
+    await n.click('#demoBtn')
+    await linked(n)
+    fit = await n.evaluate(
+        "Array.from(document.querySelectorAll('#step button')).map((x) => [x.textContent, x.scrollWidth <= x.clientWidth + 1, x.getBoundingClientRect().width])"
+    )
+    await n.evaluate("document.querySelector('#mode button[data-mode=freq]').click()")
+    await n.wait_for_timeout(300)
+    fit += await n.evaluate(
+        "Array.from(document.querySelectorAll('#tuneStep button')).map((x) => [x.textContent, x.scrollWidth <= x.clientWidth + 1, x.getBoundingClientRect().width])"
+    )
+    check('at 340 px every Step and tuning button holds its words (8.33k too)', len(fit) == 17 and all(x[1] and x[2] > 20 for x in fit), f'{[x for x in fit if not x[1]] or [round(x[2]) for x in fit]}')
+    # the side rail at its narrowest (370 px from 1.0.1; a 340 saved before comes back as 370): Step at its full size, Frequency's six steps whole
+    r = await (await b.new_context(viewport=dict(width=1440, height=1000))).new_page()
+    await r.goto(URL)
+    await r.evaluate("localStorage.setItem('kscope-layout-v1', JSON.stringify({ rw: 340 }))")
+    await r.reload()
+    await r.click('#demoBtn')
+    await linked(r)
+    rw = await r.evaluate(
+        "[getComputedStyle(document.documentElement).getPropertyValue('--rw').trim(), Math.round(document.getElementById('scanCard').getBoundingClientRect().width),"
+        " getComputedStyle(document.getElementById('step')).fontSize]"
+    )
+    await r.evaluate("document.querySelector('#mode button[data-mode=freq]').click()")
+    await r.wait_for_timeout(300)
+    tu = await r.evaluate("Array.from(document.querySelectorAll('#tuneStep button')).map((x) => x.scrollWidth <= x.clientWidth)")
+    check(
+        'the side rail at its narrowest: a 340 saved comes back as 370 px; Step\'s words at 13 px; Frequency\'s six steps each whole in its button',
+        rw[0] == '370px' and rw[2] == '13px' and len(tu) == 6 and all(tu),
+        f'{rw} {tu}',
+    )

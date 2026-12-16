@@ -29,6 +29,9 @@ enum { S_IDLE, S_RANGE, S_LIST, S_LISTEN, B_CMD, B_AUDIO };   /* the blobs: four
 
 /* what the receiver can tune: 18 - 630 MHz and 840 - 1300 MHz; the input path (REG_33: VHF LNA below 280 MHz,
    UHF LNA above) is switched as the firmware's BK4819_PickRXFilterPathBasedOnFrequency switches it */
+#define STEP_833 833u                          /* RANGE's step 833: 25/3 kHz exact, not 8.330 (1.0.1) */
+#define AIR_LO 10800000u                        /* the airband, AM with Mode Auto (as the page's) */
+#define AIR_HI 13700000u
 #define F_VHF  28000000u                        /* under it the VHF input (LNA), from it the UHF input */
 #define F_LO   1800000u
 #define F_HI   130000000u

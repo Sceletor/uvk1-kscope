@@ -95,6 +95,7 @@ function appUp() {
     );
     return;
   } /* one app version, no paths for older ones */
+  stepInfo(); /* 8.33k greyed with a radio app older than 1.0.1 */
   if (S.port) {
     if (!S.listed) write(P.cmd.channels());
     sendRule();
@@ -266,6 +267,7 @@ const APP_MIN = '1.0.0'; /* the oldest radio app this page works with. The first
 const major = (v) => Number(String(v || '0').split('.')[0]);
 const newApp = () => !!S.info && !S.demo && major(S.info.version) > major(PAGE); /* a radio app made for a newer page */
 const oldApp = () => !!S.info && !S.demo && (!verAtLeast(S.info.version, APP_MIN) || major(S.info.version) !== major(PAGE));
+const no833 = () => !!S.info && !S.demo && !verAtLeast(S.info.version, '1.0.1'); /* the step 8.33k: the radio app sweeps it from 1.0.1 */
 const linked = () => !!(S.demo || (S.port && S.info && !oldApp())); /* a radio with KScope running on it (or the demo) */
 function setConn(on, text) {
   $('connDot').classList.toggle('off', !on);

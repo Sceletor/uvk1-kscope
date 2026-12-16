@@ -3,6 +3,33 @@
 Versions have three numbers from 0.8.0 / 0.2.0 on. The entries below them keep the names they were made under: page 0.74 is 0.7.4,
 app 0.20 is 0.2.0, 0.19 is 0.1.9, 0.18 is 0.1.8.
 
+## KScope 1.0.1 (page 1.0.1, radio app KScope-PC 1.0.1): 8.33 kHz for the airband, AM on the radio's own stops
+
+- **The step 8.33k** (issue #3, asked by ErikS-web; PR #4 by kanalia7355 showed the way, thank you). It is the airband's channel
+  spacing, 25/3 kHz **exact**: the radio app 1.0.1 sweeps point k at `first + floor((2500k + 1) / 3)` in 10 Hz, so every point is an
+  airband channel to the 10 Hz (118.00833, 118.01667, 118.025 ... 136.99167). A plain 8.330 kHz step would drift 0.0033 kHz a point,
+  7.6 kHz across 118 - 137 MHz, nearly a whole channel at the top. The page draws, reads and listens with the same formula; the
+  demo radio sweeps it too.
+  - **Air** sets 8.33k (as FM bc sets 100k). **Points never picks it**: elsewhere it is no raster.
+  - Frequency's tuning has 8.33k too: + and - move along the 25/3 kHz grid (from 118.004: 118.00833 up, 117.99167 down).
+  - The Step grid has six columns (two rows of 6 + 5); with a font wider than the page's own its words get a size smaller rather than overflow.
+  - **The side rail is 370 px at its narrowest** (it was 340; 370 stays the default). At 340, Frequency's six tuning steps ran 1 - 2 px
+    out of their buttons and Step's words had to shrink; a narrower width saved before comes back as 370.
+  - With a radio app older than 1.0.1, 8.33k is greyed ("Needs Radio App 1.0.1"), and a saved 8.33k becomes 12.5k.
+- **Mode Auto is AM in the airband also where the sweep stops by itself** (issue #2, by ErikS-web). The page sent AM for its own
+  listening, but the radio's own stops always listened in FM. Now the radio app listens in AM on a stop in 108 - 137 MHz with Mode
+  Auto. A channel scan cannot yet listen in each channel's stored mode (FM / AM / USB): F4HWN's app API gives a channel's frequency
+  and name only. Asked of F4HWN (`docs/handoff/06-NEXT-STEPS.md`); until then, Mode AM by hand for AM channels outside the airband.
+- The channels' search box: "Find: name or frequency" sat about 1 px low; now on the magnifier's line (seen by the owner).
+- `.gitignore`: `Thumbs.db` (as on GitHub).
+- **The cable, said plainly** in the README, the manual (EN and BG), the guide and the release checklist: an ordinary USB-C to USB-A
+  data cable, not the Kenwood two-pin programming cable (K1); KScope talks to the radio only over USB-C. A USB-C to USB-C
+  cable does not work: a phone or a USB-C-only computer needs a USB-C to USB-A adapter (OTG). A picture of both:
+  `docs/images/usb-cable-a.svg` (the owner's).
+- The radio app: 3928 of 4096 bytes of code (168 free), assets unchanged, least stack 1084 bytes. Its byte in STATE is 101.
+- Tests: the app's 8.33k points and its AM on a stop in the bench (both fail with 1.0.0's code); a page block for 8.33k (offered,
+  never from Points, Air, the exact points, tuning, greyed with 1.0.0, kept over a reload, a phone, the narrowest rail); 7 new faults.
+
 ## KScope 1.0.0 (page 1.0.0, radio app KScope-PC 1.0.0): the first public version
 
 The owner's list of 7 December 2026 for the version that goes to GitHub; each visible part shown to him as a picture first. It was

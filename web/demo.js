@@ -299,7 +299,10 @@
       let first = this.idx,
         out = [];
       for (let k = 0; k < per; k++) {
-        const f = this.mode === 1 ? this.first + this.idx * this.step : this.list[this.idx];
+        const f =
+          this.mode === 1
+            ? this.first + (this.step === 833 ? Math.floor((2500 * this.idx + 1) / 3) : this.idx * this.step)
+            : this.list[this.idx]; /* 833: 25/3 kHz, as the radio app */
         const tv = this.level(f),
           v = tv === null || !this.low ? tv : tv - (this.speed === 0 ? 25 : this.speed >= 5 ? 6 : 17),
           b = v === null ? 0 : Math.max(1, Math.min(255, Math.round(v) + 160));

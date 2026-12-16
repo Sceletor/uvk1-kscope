@@ -46,6 +46,7 @@ $('resetPanes').onclick = () => {
   size();
   $('menu').classList.add('hidden');
 };
+const RW_MIN = 370; /* the side rail's narrowest (1.0.1, it was 340): Step's six columns and Frequency's six steps at their full size */
 const setAh = (h) => {
   S.actH = Math.round(h);
   document.documentElement.style.setProperty('--ah', S.actH + 'px');
@@ -53,7 +54,7 @@ const setAh = (h) => {
 (() => {
   try {
     const v = JSON.parse(localStorage.getItem(LAY) || '{}');
-    if (v.rw) document.documentElement.style.setProperty('--rw', v.rw + 'px');
+    if (v.rw) document.documentElement.style.setProperty('--rw', Math.max(RW_MIN, Math.min(560, v.rw)) + 'px'); /* a narrower one saved before 1.0.1: 370 */
     if (v.sr) S.ratio = v.sr;
     S.ahSet = !!v.ah;
     setAh(v.ah || AH0());
@@ -98,7 +99,7 @@ function dragSplit(el, onMove) {
   });
 }
 dragSplit($('vsplit'), (dx, dy, st) => {
-  document.documentElement.style.setProperty('--rw', Math.max(340, Math.min(560, st.rw - dx)) + 'px');
+  document.documentElement.style.setProperty('--rw', Math.max(RW_MIN, Math.min(560, st.rw - dx)) + 'px');
   size();
 });
 dragSplit($('hsplit'), (dx, dy, st) => {

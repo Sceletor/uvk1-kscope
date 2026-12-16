@@ -198,12 +198,18 @@ F = [
     (
         'install',
         'core.js',
-        "const APP = '1.0.0';",
         "const APP = '1.0.1';",
+        "const APP = '1.0.2';",
         "the page says another radio app than the one it carries",
         'the_radio_app_it_carries',
     ),
     ('guide', 'kscope.css', None, "\n.kg-dlg nav { flex-wrap: wrap; }\n", 'on a phone the chips wrap into many rows', 'guide_on_a_phone'),
+    ('channels', 'scan.js', ".filter((v) => v !== ST833)", "", 'Points may pick 8.33k', 'step_833_the_airband'),
+    ('channels', 'core.js', "Math.floor((2500 * k + 1) / 3)", "k * 833", '8.33k as 8.330 kHz, which drifts off the airband\'s channels', 'step_833_the_airband'),
+    ('channels', 'controls.js', "else if (c.dataset.r === '118,137' && !no833()) setStep(ST833);", "", 'Air does not set 8.33k', 'step_833_the_airband'),
+    ('channels', 'scan.js', " || (x === b833 && no833());", ";", '8.33k not greyed with a radio app older than 1.0.1', 'step_833_the_airband'),
+    ('layout', 'panes.js', "const RW_MIN = 370;", "const RW_MIN = 340;", 'the side rail may be 340 px again (too narrow for six steps)', 'step_833_the_airband'),
+    ('layout', 'scan.js', "for (const z of ['', '12px', '11px', '10px'])", "for (const z of [''])", "the Step grid's words never smaller at a narrow rail", 'step_833_the_airband'),
 ]
 bad = 0
 for n, (theme, f, old, new, what, *only) in enumerate(F):

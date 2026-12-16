@@ -16,7 +16,11 @@ On its own KScope-PC only waits for the computer - that is what the "PC" in its 
 
 ## 2. Install and first start
 
-You need a UV-K1 or UV-K5 V3 with F4HWN v7 (app API level 4), a USB-C data cable, and Chrome or Edge (on Android: Chrome 148 or newer).
+You need a UV-K1 or UV-K5 V3 with F4HWN v7 (app API level 4), an ordinary USB-C to USB-A cable that carries data, and Chrome or Edge (on Android: Chrome 148 or newer).
+
+**The cable** goes into the radio's **USB-C** port at one end and the computer's USB-A port at the other, the kind that charges and connects a phone (a charge-only cable shows no port). **Not** the Kenwood programming cable with two round pins (K1) for the side jack: KScope talks to the radio only over USB-C, so with that cable the page finds no radio. **A USB-C to USB-C cable does not work either**: on a computer or a phone with USB-C only, put a USB-C to USB-A adapter (OTG) in front of the USB-C to USB-A cable.
+
+![An ordinary USB-C to USB-A data cable, not the Kenwood two-pin programming cable](images/usb-cable-a.svg)
 
 1. Open the page ([dobrishinov.github.io/uvk1-kscope](https://dobrishinov.github.io/uvk1-kscope/)) and get `KScope-PC.app` from it: the settings (⚙), **Download the radio app**. The page keeps it with itself, so this works with no internet too; each [release](https://github.com/dobrishinov/uvk1-kscope/releases/latest) has it as well. Install it with UV Studio. Then close UV Studio: only one program at a time can hold the radio's port.
 2. On the radio open the Apps list (`F`, `7`) and start **KScope-PC**. It shows the page's address and waits.
@@ -176,7 +180,7 @@ The mouse is in section 5.7.
 | **Range** | From `430.000` To `440.000` | the two ends, or Center ± width. Type any frequency |
 | **Bands** | `70 cm`, `2 m`, `Air`, `PMR`, `FM bc` | common ranges in one click |
 | **Points** | `512` | how many points, 16 - 1024; the step follows from the width |
-| **Step** | `25k` | or the step itself, 2.5 kHz - 1 MHz |
+| **Step** | `25k` | or the step itself, 2.5 kHz - 1 MHz. **8.33k** is the airband's channel spacing, 25/3 kHz exact (Air sets it; Points never picks it; it needs radio app 1.0.1) |
 | **Speed** | Fast, Normal, Precise | how long the radio waits on a point before it reads: none, 1 ms, 5 ms. Faster sweeps read lower (section 9) |
 
 On the spectrum: the line of the last sweep, a peak hold, the dashed threshold line, and the names of your memory channels over their frequencies.
@@ -220,7 +224,7 @@ After a Start the top card says `WARM-UP` and counts down: the noise is measured
 
 | Item | Choices | Meaning |
 |---|---|---|
-| **Mode** | Auto, FM, AM, USB | Auto is AM in the airband, FM elsewhere |
+| **Mode** | Auto, FM, AM, USB | Auto is AM in the airband (108 - 137 MHz), FM elsewhere: where you listen and, from radio app 1.0.1, where the sweep stops by itself |
 | **Filter** | Auto, VFO, 25k, 12.5k, 6.25k | the receiver's channel filter. Auto: wide for a range with steps of 15 kHz and more, the VFO's otherwise |
 | **Gain** | Auto, Max, High, Mid, Low | Auto is the radio's AGC; a fixed step down helps with strong signals near by |
 
@@ -384,7 +388,7 @@ Tip: if a band is full of false signals from a strong transmitter near by, a fix
 
 **7. Strong signals near by.** Gain **High**, **Mid** or **Low**; raise Margin.
 
-**8. The airband.** Bands: **Air**. Mode Auto listens in AM there.
+**8. The airband.** Bands: **Air** (it sets the step 8.33k: each point is one airband channel). Mode Auto listens in AM there, also when the sweep stops on a station by itself (radio app 1.0.1).
 
 **9. Listening at the computer.** Audio Out: **Computer**, Squelch Auto. **REC** for a recording; RF | **Audio** to see the sound.
 
@@ -392,7 +396,7 @@ Tip: if a band is full of false signals from a strong transmitter near by, a fix
 
 **11. No internet where you are going.** Open the page once at home (or install it). There its address opens with no internet. Or carry the one file `kscope-page-vX.html`.
 
-**12. A phone.** Android, Chrome 148 or newer, a USB-C cable to the radio. Everything is in one column; Smooth animation off makes it lighter.
+**12. A phone.** Android, Chrome 148 or newer, the USB-C to USB-A cable through a USB-C to USB-A adapter (OTG) on the phone (a USB-C to USB-C cable does not work). Everything is in one column; Smooth animation off makes it lighter.
 
 | Situation | What to expect | What to do |
 |---|---|---|
@@ -422,7 +426,7 @@ Tip: if a band is full of false signals from a strong transmitter near by, a fix
 
 | You see | Likely | Do |
 |---|---|---|
-| No port to choose, or it will not open | another program holds the port; a cable without data lines; a browser without Web Serial | close UV Studio; another cable; Chrome or Edge |
+| No port to choose, or it will not open | another program holds the port; a cable without data lines; the two-pin programming cable (K1) instead of USB-C; a USB-C to USB-C cable; a browser without Web Serial | close UV Studio; a USB-C to USB-A data cable in the radio's USB-C port; Chrome or Edge |
 | `Radio App ...: update it` in the top bar | the app on the radio is older than the page needs | put the page's `KScope-PC.app` on the radio (⚙ > Download the radio app) |
 | `Radio App ...: newer than this page` in the top bar | the app on the radio is for a newer page (another first number) | open the page again with internet for the newest one, or put this page's app on the radio |
 | Connected, but nothing moves | the scan is paused, or the app was closed | Start on the page; `MENU` on the radio if it says `PAUSED`; start KScope-PC again |

@@ -1,6 +1,6 @@
 # KScope handoff, part 0: start here
 
-13 December 2026. KScope 1.0.0 - page 1.0.0, radio app KScope-PC 1.0.0: the first public version. It was made as page 0.8.0 and app 0.2.1 (the owner tried app 0.2.0 on his radio with page 0.7.4 and found the dots that 0.2.1 fixes); 1.0.0 adds the version rule, the radio app inside the page and the scan of all 1024 channels; tried by the owner on his UV-K1 on 13 December 2026: a channel scan of 123 channels with VHF and UHF mixed in the memory (the false stops of the first build found, the two passes fixed them, 0.5 s a sweep at Fast), broadcast FM on the FM chip beside a sweep of 88 - 108 MHz with its sound on the computer, the Audio view, a range of 18 - 226 MHz, a scan list (PMR).
+16 December 2026. KScope 1.0.1 - page 1.0.1, radio app KScope-PC 1.0.1: the 8.33k step for the airband (issue #3, PR #4) and Mode Auto's AM on the radio's own stops (issue #2); not yet tried on a radio. 1.0.0 (published on GitHub) was the first public version. It was made as page 0.8.0 and app 0.2.1 (the owner tried app 0.2.0 on his radio with page 0.7.4 and found the dots that 0.2.1 fixes); 1.0.0 adds the version rule, the radio app inside the page and the scan of all 1024 channels; tried by the owner on his UV-K1 on 13 December 2026: a channel scan of 123 channels with VHF and UHF mixed in the memory (the false stops of the first build found, the two passes fixed them, 0.5 s a sweep at Fast), broadcast FM on the FM chip beside a sweep of 88 - 108 MHz with its sound on the computer, the Audio view, a range of 18 - 226 MHz, a scan list (PMR).
 
 | Part | File | What |
 |---|---|---|
@@ -40,10 +40,10 @@ How he works:
 - **Three numbers since 0.8.0 / 0.2.0.** Before it the versions were written with two: page 0.74 is 0.7.4, app 0.20 is 0.2.0,
   0.19 is 0.1.9, 0.18 is 0.1.8. The app's number travels as one byte (20): the page writes it with three numbers. The changelog and the
   older documents keep the two-number names for what was made under them.
-- Page **1.0.0**: `web/` (no build step). It needs radio app 1.0.0 or newer of the same first number and says so for another; it carries
-  `KScope-PC.app` 1.0.0 (Settings, Download the radio app).
-- Radio app **KScope-PC 1.0.0** (`KScope-PC.app`, 0.2.1's code with the scan of all 1024 channels; in the radio's Apps list "KScope-PC", on its screen `KSCOPE`): 3808 of 4096 bytes of
-  code, **224 free**; 3794 of 3840 bytes of assets; the least stack 1084 bytes (240 must stay free). It sweeps every ticked channel, all 1024: the VHF input's by number, then the UHF input's. Built by `app/build.sh`. The owner chose the name so that it says the app needs a
+- Page **1.0.1**: `web/` (no build step). It needs radio app 1.0.0 or newer of the same first number and says so for another (8.33k is greyed
+  with an app older than 1.0.1); it carries `KScope-PC.app` 1.0.1 (Settings, Download the radio app).
+- Radio app **KScope-PC 1.0.1** (`KScope-PC.app`, 1.0.0 with the 8.33k step and Mode Auto's AM on its own stops; in the radio's Apps list "KScope-PC", on its screen `KSCOPE`): 3928 of 4096 bytes of
+  code, **168 free**; 3794 of 3840 bytes of assets; the least stack 1084 bytes (240 must stay free). It sweeps every ticked channel, all 1024: the VHF input's by number, then the UHF input's. Built by `app/build.sh`. The owner chose the name so that it says the app needs a
   computer; the project, the repository and the page stay "KScope".
 - **Version 2** is page 0.64 with app 0.18, kept whole before the code was tidied (`KScope_v2_page-0.64.zip`);
   version 1 is page 0.41. Either can be gone back to.
@@ -86,7 +86,7 @@ web/      index.html, kscope.css, protocol.js, demo.js, usbaudio.js, and the pag
 index.html, sw.js   the front door of GitHub Pages (on to web/), with its own small service worker
 tests/    test_kscope.js, test_audio.js, fuzz_kscope.js (the app in the emulator); e2e_radio.py, e2e_page.py (browser);
           page/ (the page's checks, a file a theme)
-tools/    bundle.py (one-file page), narrow.py (340 px check), doc/ (the radio's screens as pictures for the documents),
+tools/    bundle.py (one-file page), narrow.py (370 px check, the narrowest rail), doc/ (the radio's screens as pictures for the documents),
           dev/ (no name declared twice, the formatting, the proof that a tidy-up changed nothing, faults.py)
 docs/     MANUAL.md, MANUAL.bg.md, RELEASE.md, AUDIT.md, HANDOFF.md (index), handoff/, PROTOCOL.md, TESTING.md, images/
 CHANGELOG.md, README.md, README.bg.md, LICENSE (Apache-2.0), NOTICE, .github/workflows/build.yml

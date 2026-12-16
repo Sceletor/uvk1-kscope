@@ -12,6 +12,8 @@ try {
 } /* settings that cannot be read (a file brought in by hand): the page still starts */
 renderSetups();
 if ('ResizeObserver' in window) new ResizeObserver(() => size()).observe($('pic'));
+if ('ResizeObserver' in window) new ResizeObserver(fitStep).observe($('step'));
+if (document.fonts) document.fonts.ready.then(fitStep);
 else window.addEventListener('resize', size);
 setConn(false, 'not connected'); /* the top bar as it is meant from the start (a phone: Demo, no status pill) */
 size();
